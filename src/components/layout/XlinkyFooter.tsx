@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { MapPin, Mail, Phone, Lock, Heart, Terminal, Sparkles, ArrowUpLeft } from "lucide-react";
 
 export const XlinkyFooter: React.FC = () => {
