@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import { siteData } from "./data";
+import contentData from "../../data/content.json";
 import { ProjectItem, ServiceItem } from "@/types";
 
 export interface ContentStoreData {
@@ -16,6 +16,20 @@ export interface ContentStoreData {
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "content.json");
+
+// Type for the imported JSON seed data
+interface SeedData {
+  projects: {
+    en: ProjectItem[];
+    ar: ProjectItem[];
+  };
+  services: {
+    en: ServiceItem[];
+    ar: ServiceItem[];
+  };
+}
+
+const seedData: SeedData = contentData as unknown as SeedData;
 
 export async function getDynamicContent(): Promise<ContentStoreData> {
   try {
@@ -33,15 +47,15 @@ export async function getDynamicContent(): Promise<ContentStoreData> {
       // File doesn't exist or is invalid, will initialize with seed
     }
 
-    // Default Seed from siteData
+    // Default Seed from imported content.json
     const initialData: ContentStoreData = {
       projects: {
-        en: siteData.en.portfolioSection.items,
-        ar: siteData.ar.portfolioSection.items,
+        en: seedData.projects.en,
+        ar: seedData.projects.ar,
       },
       services: {
-        en: siteData.en.servicesSection.items,
-        ar: siteData.ar.servicesSection.items,
+        en: seedData.services.en,
+        ar: seedData.services.ar,
       },
     };
 
@@ -52,12 +66,12 @@ export async function getDynamicContent(): Promise<ContentStoreData> {
     // Fallback to static data
     return {
       projects: {
-        en: siteData.en.portfolioSection.items,
-        ar: siteData.ar.portfolioSection.items,
+        en: seedData.projects.en,
+        ar: seedData.projects.ar,
       },
       services: {
-        en: siteData.en.servicesSection.items,
-        ar: siteData.ar.servicesSection.items,
+        en: seedData.services.en,
+        ar: seedData.services.ar,
       },
     };
   }
