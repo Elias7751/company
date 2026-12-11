@@ -30,7 +30,7 @@ export function getPool(): mysql.Pool | null {
 let schemaReady = false;
 
 /**
- * Create the contacts table the first time the database is used.
+ * Create the required tables the first time the database is used.
  */
 export async function ensureSchema(): Promise<mysql.Pool> {
   const p = getPool();
@@ -49,6 +49,35 @@ export async function ensureSchema(): Promise<mysql.Pool> {
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    await p.query(`
+      CREATE TABLE IF NOT EXISTS ai_conversations (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        public_id CHAR(36) NOT NULL UNIQUE,
+        lead_name VARCHAR(255) DEFAULT NULL,
+        lead_contact VARCHAR(255) DEFAULT NULL,
+        lead_note TEXT,
+        lead_at TIMESTAMP NULL DEFAULT NULL,
+        is_read TINYINT(1) NOT NULL DEFAULT 0,
+        last_message_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    await p.query(`
+      CREATE TABLE IF NOT EXISTS ai_messages (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        conversation_id INT NOT NULL,
+        role ENUM('user', 'assistant', 'system') NOT NULL,
+        content TEXT NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_ai_messages_conversation (conversation_id, id),
+        CONSTRAINT fk_ai_messages_conversation
+          FOREIGN KEY (conversation_id) REFERENCES ai_conversations(id)
+          ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     schemaReady = true;
   }
   return p;
@@ -61,5 +90,26 @@ export interface ContactRow {
   discipline: string | null;
   objective: string | null;
   status: "new" | "read" | "replied";
+  created_at: string;
+}
+
+export interface AiConversationSummary {
+  id: number;
+  public_id: string;
+  lead_name: string | null;
+  lead_contact: string | null;
+  lead_note: string | null;
+  lead_at: string | null;
+  is_read: number;
+  last_message_at: string;
+  created_at: string;
+  last_message: string | null;
+  message_count: number;
+}
+
+export interface AiMessageRow {
+  id: number;
+  role: "user" | "assistant" | "system";
+  content: string;
   created_at: string;
 }

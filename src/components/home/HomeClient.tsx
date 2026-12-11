@@ -11,6 +11,7 @@ import { XlinkyContact } from "@/components/sections/XlinkyContact";
 import { XlinkyFaq } from "@/components/sections/XlinkyFaq";
 import { XlinkyFooter } from "@/components/layout/XlinkyFooter";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { AiAssistant } from "@/components/layout/AiAssistant";
 import type { ContactSettings } from "@/types";
 
 export const HomeClient: React.FC<{ contact: ContactSettings }> = ({ contact }) => {
@@ -56,6 +57,9 @@ export const HomeClient: React.FC<{ contact: ContactSettings }> = ({ contact }) 
 
       {/* Floating WhatsApp CTA */}
       <WhatsAppButton number={contact.whatsappNumber} />
+
+      {/* AI assistant (lead capture + archived conversations) */}
+      <AiAssistant contact={contact} />
     </div>
   );
 };

@@ -20,6 +20,12 @@ import {
   deleteContact,
 } from "@/app/actions/contact";
 import type { ContactRow } from "@/lib/db";
+import {
+  fetchAiConversations,
+  fetchAiConversation,
+  deleteAiConversation,
+} from "@/app/actions/ai";
+import type { AiConversationSummary, AiMessageRow } from "@/lib/db";
 import { DEFAULT_CONTACT } from "@/lib/siteConfig";
 import { ContactSettings, ProjectItem, ServiceItem } from "@/types";
 import {
@@ -50,6 +56,9 @@ import {
   Reply,
   Phone,
   MapPin,
+  Bell,
+  Bot,
+  UserRound,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -59,7 +68,9 @@ export default function DashboardPage() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Content Data
-  const [activeTab, setActiveTab] = useState<"projects" | "services" | "messages" | "settings">("projects");
+  const [activeTab, setActiveTab] = useState<
+    "projects" | "services" | "messages" | "ai" | "settings"
+  >("projects");
   const [projectsEn, setProjectsEn] = useState<ProjectItem[]>([]);
   const [projectsAr, setProjectsAr] = useState<ProjectItem[]>([]);
   const [servicesEn, setServicesEn] = useState<ServiceItem[]>([]);
@@ -74,6 +85,16 @@ export default function DashboardPage() {
   const [contacts, setContacts] = useState<ContactRow[]>([]);
   const [contactsLoading, setContactsLoading] = useState(false);
   const [contactsError, setContactsError] = useState("");
+
+  // AI assistant conversations (MySQL)
+  const [conversations, setConversations] = useState<AiConversationSummary[]>([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [selectedConversation, setSelectedConversation] = useState<{
+    conversation: AiConversationSummary;
+    messages: AiMessageRow[];
+  } | null>(null);
+  const [conversationLoading, setConversationLoading] = useState(false);
 
   // Notifications
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -139,10 +160,20 @@ export default function DashboardPage() {
       if (valid) {
         loadData();
         loadContacts();
+        loadAiConversations();
       }
     }
     checkAuth();
   }, []);
+
+  // Poll for new assistant conversations (dashboard notifications).
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const timer = setInterval(() => {
+      loadAiConversations(true);
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [isAuthenticated]);
 
   const loadData = async () => {
     setLoading(true);
@@ -224,6 +255,57 @@ export default function DashboardPage() {
     }
   };
 
+  const loadAiConversations = async (silent = false) => {
+    if (!silent) setAiLoading(true);
+    setAiError("");
+    try {
+      const res = await fetchAiConversations();
+      if (res.success && res.data) {
+        setConversations(res.data);
+      } else {
+        setAiError(res.error || "تعذر تحميل المحادثات");
+      }
+    } catch {
+      setAiError("تعذر الاتصال بقاعدة البيانات");
+    } finally {
+      if (!silent) setAiLoading(false);
+    }
+  };
+
+  const openAiConversation = async (publicId: string) => {
+    setConversationLoading(true);
+    setSelectedConversation(null);
+    try {
+      const res = await fetchAiConversation(publicId);
+      if (res.success && res.data) {
+        setSelectedConversation(res.data);
+        setConversations((prev) =>
+          prev.map((c) => (c.public_id === publicId ? { ...c, is_read: 1 } : c))
+        );
+      } else {
+        showToast(res.error || "تعذر تحميل المحادثة", "error");
+      }
+    } finally {
+      setConversationLoading(false);
+    }
+  };
+
+  const handleDeleteAiConversation = async (conv: AiConversationSummary) => {
+    if (!confirm("هل أنت متأكد من حذف هذه المحادثة وكل رسائلها نهائياً؟")) return;
+    const res = await deleteAiConversation(conv.id);
+    if (res.success) {
+      setConversations((prev) => prev.filter((c) => c.id !== conv.id));
+      if (selectedConversation?.conversation.id === conv.id) {
+        setSelectedConversation(null);
+      }
+      showToast("تم حذف المحادثة بنجاح");
+    } else {
+      showToast(res.error || "فشل حذف المحادثة", "error");
+    }
+  };
+
+  const unreadConversations = conversations.filter((c) => !c.is_read).length;
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginLoading(true);
@@ -233,6 +315,8 @@ export default function DashboardPage() {
       if (res.success) {
         setIsAuthenticated(true);
         loadData();
+        loadContacts();
+        loadAiConversations();
       } else {
         setLoginError(res.error || "كلمة المرور غير صحيحة");
       }
@@ -530,6 +614,13 @@ export default function DashboardPage() {
     }
   };
 
+  const formatDate = (value: string | null | undefined) => {
+    if (!value) return "";
+    const date = new Date(String(value).replace(" ", "T"));
+    if (isNaN(date.getTime())) return String(value);
+    return date.toLocaleString("ar", { dateStyle: "medium", timeStyle: "short" });
+  };
+
   // ----------------------------------------------------
   // LOGIN SCREEN
   // ----------------------------------------------------
@@ -644,6 +735,22 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => {
+                setActiveTab("ai");
+                loadAiConversations();
+              }}
+              className="relative p-2.5 rounded-full hairline-pill text-on-surface-variant hover:text-white hover:bg-white/10 transition-all"
+              title="إشعارات محادثات المساعد الذكي"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadConversations > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+                  {unreadConversations > 99 ? "99+" : unreadConversations}
+                </span>
+              )}
+            </button>
+
             <Link
               href="/"
               target="_blank"
@@ -711,6 +818,26 @@ export default function DashboardPage() {
             </button>
 
             <button
+              onClick={() => {
+                setActiveTab("ai");
+                loadAiConversations();
+              }}
+              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
+                activeTab === "ai"
+                  ? "bg-white text-[#070e1b] shadow-md"
+                  : "text-on-surface-variant hover:text-white"
+              }`}
+            >
+              <Bot className="w-4 h-4" />
+              <span>محادثات المساعد ({conversations.length})</span>
+              {unreadConversations > 0 && (
+                <span className="min-w-5 h-5 px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  {unreadConversations}
+                </span>
+              )}
+            </button>
+
+            <button
               onClick={() => setActiveTab("settings")}
               className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
                 activeTab === "settings"
@@ -748,6 +875,15 @@ export default function DashboardPage() {
               >
                 <RefreshCw className={`w-4 h-4 ${contactsLoading ? "animate-spin" : ""}`} />
                 <span>تحديث الرسائل</span>
+              </button>
+            ) : activeTab === "ai" ? (
+              <button
+                onClick={() => loadAiConversations()}
+                disabled={aiLoading}
+                className="px-5 py-2.5 rounded-full hairline-pill text-white font-display-hero text-xs sm:text-sm font-bold hover:bg-white/10 transition-all flex items-center gap-2 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${aiLoading ? "animate-spin" : ""}`} />
+                <span>تحديث المحادثات</span>
               </button>
             ) : null}
           </div>
@@ -1121,6 +1257,223 @@ export default function DashboardPage() {
                     </article>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ------------------------------------------------ */}
+        {/* AI CONVERSATIONS TAB                             */}
+        {/* ------------------------------------------------ */}
+        {activeTab === "ai" && (
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-mono text-on-surface-variant tracking-wider uppercase">
+                AI ASSISTANT // ARCHIVED CONVERSATIONS
+              </span>
+              <div className="flex items-center gap-2 text-[10px] font-mono">
+                <span className="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25">
+                  غير مقروءة: {unreadConversations}
+                </span>
+                <span className="px-2.5 py-1 rounded-full hairline-pill text-on-surface-variant">
+                  الإجمالي: {conversations.length}
+                </span>
+              </div>
+            </div>
+
+            {aiError && (
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <span>{aiError}</span>
+                  <span className="text-amber-300/70 font-mono text-[10px]">
+                    تأكد من إعدادات MySQL ومن وجود مفتاح GEMINI_API_KEY في بيئة النشر.
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {aiLoading ? (
+              <div className="py-16 flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-2 border-secondary border-t-transparent rounded-full animate-spin" />
+                <span className="text-xs font-mono text-on-surface-variant">
+                  LOADING CONVERSATIONS...
+                </span>
+              </div>
+            ) : conversations.length === 0 ? (
+              <div className="py-16 rounded-[2rem] apple-glass-card border-hairline flex flex-col items-center gap-3 text-center px-6">
+                <div className="w-14 h-14 rounded-2xl hairline-pill flex items-center justify-center text-on-surface-variant">
+                  <Bot className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-white">لا توجد محادثات بعد</h3>
+                <p className="text-xs text-on-surface-variant max-w-sm leading-relaxed">
+                  عندما يتحدث زائر مع المساعد الذكي في الموقع ستظهر المحادثة كاملة هنا،
+                  مع بيانات التواصل إن تركها.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
+                {/* Conversations list */}
+                <div className="lg:col-span-2 flex flex-col gap-2.5">
+                  {conversations.map((conv) => {
+                    const active = selectedConversation?.conversation.id === conv.id;
+                    return (
+                      <button
+                        key={conv.id}
+                        onClick={() => openAiConversation(conv.public_id)}
+                        className={`text-start rounded-2xl border p-4 transition-all ${
+                          active
+                            ? "bg-white/10 border-secondary/50 ring-1 ring-secondary/40"
+                            : "apple-glass-card border-hairline hover:bg-white/5"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="text-sm font-bold text-white flex items-center gap-1.5 min-w-0">
+                            {!conv.is_read && (
+                              <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0" />
+                            )}
+                            <span className="truncate">
+                              {conv.lead_name || "زائر الموقع"}
+                            </span>
+                          </span>
+                          <span className="text-[9px] font-mono text-on-surface-variant whitespace-nowrap">
+                            {formatDate(conv.last_message_at)}
+                          </span>
+                        </div>
+
+                        <p className="text-[11px] text-on-surface-variant line-clamp-2 leading-relaxed">
+                          {conv.last_message || "لا توجد رسائل"}
+                        </p>
+
+                        <div className="flex items-center justify-between gap-2 mt-2.5">
+                          <div className="flex items-center gap-1.5">
+                            {conv.lead_name && (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">
+                                بيانات عميل
+                              </span>
+                            )}
+                            <span className="text-[9px] font-mono text-on-surface-variant">
+                              {conv.message_count} رسالة
+                            </span>
+                          </div>
+                          {conv.lead_contact && (
+                            <span className="text-[9px] font-mono text-[#69daff] truncate max-w-[45%]" dir="ltr">
+                              {conv.lead_contact}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Conversation detail */}
+                <div className="lg:col-span-3">
+                  {conversationLoading ? (
+                    <div className="py-16 rounded-[2rem] apple-glass-card border-hairline flex flex-col items-center gap-3">
+                      <div className="w-8 h-8 border-2 border-secondary border-t-transparent rounded-full animate-spin" />
+                      <span className="text-xs font-mono text-on-surface-variant">
+                        LOADING TRANSCRIPT...
+                      </span>
+                    </div>
+                  ) : !selectedConversation ? (
+                    <div className="py-16 rounded-[2rem] apple-glass-card border-hairline flex flex-col items-center gap-3 text-center px-6">
+                      <div className="w-14 h-14 rounded-2xl hairline-pill flex items-center justify-center text-on-surface-variant">
+                        <MessageSquare className="w-6 h-6" />
+                      </div>
+                      <h3 className="text-base font-bold text-white">اختر محادثة</h3>
+                      <p className="text-xs text-on-surface-variant max-w-xs leading-relaxed">
+                        اضغط على أي محادثة من القائمة لعرض نصها الكامل وبيانات العميل.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="rounded-[2rem] apple-glass-card border-hairline overflow-hidden flex flex-col">
+                      <div className="p-5 border-b border-hairline flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div className="w-11 h-11 rounded-xl hairline-pill flex items-center justify-center text-secondary shrink-0">
+                            <UserRound className="w-5 h-5" />
+                          </div>
+                          <div className="flex flex-col gap-1 min-w-0">
+                            <h3 className="text-sm font-bold text-white truncate">
+                              {selectedConversation.conversation.lead_name || "زائر الموقع"}
+                            </h3>
+                            {selectedConversation.conversation.lead_contact && (
+                              <span
+                                dir="ltr"
+                                className="text-xs font-mono text-[#69daff] truncate text-start"
+                              >
+                                {selectedConversation.conversation.lead_contact}
+                              </span>
+                            )}
+                            {selectedConversation.conversation.lead_note && (
+                              <p className="text-[11px] text-on-surface-variant leading-relaxed mt-1">
+                                {selectedConversation.conversation.lead_note}
+                              </p>
+                            )}
+                            <span className="text-[9px] font-mono text-on-surface-variant">
+                              بدأت: {formatDate(selectedConversation.conversation.created_at)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => handleDeleteAiConversation(selectedConversation.conversation)}
+                          className="p-2 rounded-lg hairline-pill text-on-surface-variant hover:text-red-400 hover:bg-red-500/10 transition-all shrink-0"
+                          title="حذف المحادثة"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="p-5 flex flex-col gap-3 max-h-[60vh] overflow-y-auto">
+                        {selectedConversation.messages.map((msg) => {
+                          if (msg.role === "system") {
+                            return (
+                              <div
+                                key={msg.id}
+                                className="mx-auto text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-3 py-1.5 text-center"
+                              >
+                                {msg.content}
+                              </div>
+                            );
+                          }
+
+                          const isUser = msg.role === "user";
+                          return (
+                            <div
+                              key={msg.id}
+                              className={`flex items-start gap-2 ${isUser ? "flex-row-reverse" : ""}`}
+                            >
+                              <span
+                                className={`w-8 h-8 rounded-full hairline-pill flex items-center justify-center shrink-0 ${
+                                  isUser ? "text-[#69daff]" : "text-secondary"
+                                }`}
+                              >
+                                {isUser ? (
+                                  <UserRound className="w-4 h-4" />
+                                ) : (
+                                  <Bot className="w-4 h-4" />
+                                )}
+                              </span>
+                              <div
+                                className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed whitespace-pre-wrap ${
+                                  isUser
+                                    ? "bg-[#0069b0]/20 text-white border border-[#0069b0]/30 rounded-tr-sm"
+                                    : "bg-surface-container-lowest text-on-surface border border-white/10 rounded-tl-sm"
+                                }`}
+                              >
+                                {msg.content}
+                                <span className="block mt-1 text-[8px] font-mono text-on-surface-variant/70">
+                                  {formatDate(msg.created_at)}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

@@ -4,6 +4,7 @@ import { DEFAULT_CONTACT } from "@/lib/siteConfig";
 import { ProjectItem, ProjectStat, Language } from "@/types";
 import Link from "next/link";
 import { ArrowLeft, Mail, Phone, Clock, Code2 } from "lucide-react";
+import { AiAssistant } from "@/components/layout/AiAssistant";
 
 export const metadata = async ({
   params,
@@ -357,6 +358,8 @@ export default async function ProjectDetailPage({
           </div>
         </section>
       </main>
+
+      <AiAssistant contact={contact} />
     </article>
   );
 }
