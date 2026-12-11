@@ -132,3 +132,9 @@
     scroll-behavior: auto !important;
   }
 }
+:root {
+  --font-sora: "Segoe UI", Tahoma, sans-serif;
+  --font-space-grotesk: "Segoe UI", Tahoma, sans-serif;
+  --font-jetbrains-mono: Consolas, monospace;
+}
+

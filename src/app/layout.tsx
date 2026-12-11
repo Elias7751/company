@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { sora, spaceGrotesk, jetbrainsMono } from "@/lib/fonts";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -42,9 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body
-        className={`${sora.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased selection:bg-[#0069b0] selection:text-white bg-[#fcfeff] text-[#131423]`}
-      >
+      <body className="antialiased selection:bg-[#0069b0] selection:text-white bg-[#fcfeff] text-[#131423]">
         {children}
       </body>
     </html>

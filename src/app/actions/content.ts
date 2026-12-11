@@ -2,11 +2,30 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getDynamicContent, saveDynamicContent, ContentStoreData } from "@/lib/contentStore";
 import { ProjectItem, ServiceItem } from "@/types";
 
 const ADMIN_COOKIE_NAME = "aptdev_admin_session";
-const DEFAULT_ADMIN_PASS = process.env.ADMIN_PASSWORD || "admin123";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || ADMIN_PASSWORD;
+const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
+
+function signSession(payload: string): string {
+  return createHmac("sha256", SESSION_SECRET!).update(payload).digest("base64url");
+}
+
+function isValidSession(value: string | undefined): boolean {
+  if (!value || !SESSION_SECRET) return false;
+  const [expiresAt, nonce, signature, extra] = value.split(".");
+  if (!expiresAt || !nonce || !signature || extra) return false;
+  const expiry = Number(expiresAt);
+  if (!Number.isSafeInteger(expiry) || expiry <= Math.floor(Date.now() / 1000)) return false;
+  const expected = signSession(`${expiresAt}.${nonce}`);
+  const actualBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+}
 
 /**
  * Check if the current user has an active admin session
@@ -14,20 +33,25 @@ const DEFAULT_ADMIN_PASS = process.env.ADMIN_PASSWORD || "admin123";
 export async function verifyAdminSession(): Promise<boolean> {
   const cookieStore = await cookies();
   const session = cookieStore.get(ADMIN_COOKIE_NAME);
-  return session?.value === "authenticated_valid_session";
+  return isValidSession(session?.value);
 }
 
 /**
  * Authenticate the admin with password
  */
 export async function loginAdmin(password: string): Promise<{ success: boolean; error?: string }> {
-  if (password === DEFAULT_ADMIN_PASS) {
+  if (!ADMIN_PASSWORD || !SESSION_SECRET) {
+    return { success: false, error: "إعداد كلمة مرور المدير غير مكتمل على الخادم" };
+  }
+  if (password === ADMIN_PASSWORD) {
     const cookieStore = await cookies();
-    cookieStore.set(ADMIN_COOKIE_NAME, "authenticated_valid_session", {
+    const expiresAt = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE;
+    const payload = `${expiresAt}.${randomBytes(16).toString("base64url")}`;
+    cookieStore.set(ADMIN_COOKIE_NAME, `${payload}.${signSession(payload)}`, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: SESSION_MAX_AGE,
       path: "/",
     });
     return { success: true };
