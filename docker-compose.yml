@@ -11,6 +11,14 @@ services:
       NODE_ENV: production
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in your deployment environment}
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?Set ADMIN_SESSION_SECRET in your deployment environment}
+      # MySQL — رسائل نموذج التواصل (اضبط القيم من متغيرات بيئة Stack في Portainer)
+      DB_HOST: ${DB_HOST:-host.docker.internal}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_NAME: ${DB_NAME:-aptdev}
     volumes:
       - ./data:/app/data
-
+    extra_hosts:
+      # يسمح للحاوية بالوصول إلى MySQL المستضاف على نفس السيرفر (خارج شبكة الـ Stack)
+      - "host.docker.internal:host-gateway"

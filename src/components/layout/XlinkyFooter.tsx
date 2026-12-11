@@ -3,10 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { MapPin, Mail, Phone, Lock, Heart, Terminal, Sparkles, ArrowUpLeft } from "lucide-react";
+import type { ContactSettings } from "@/types";
 
-export const XlinkyFooter: React.FC = () => {
+export const XlinkyFooter: React.FC<{ contact: ContactSettings }> = ({ contact }) => {
   return (
-    <footer id="contact" className="bg-[#131423] text-white pt-16 sm:pt-20 pb-12 border-t border-white/10 relative overflow-hidden">
+    <footer id="footer" className="bg-[#131423] text-white pt-16 sm:pt-20 pb-12 border-t border-white/10 relative overflow-hidden">
       {/* Subtle ambient lighting in background */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#0069b0]/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-0 left-10 w-80 h-80 bg-[#422991]/15 rounded-full blur-[100px] pointer-events-none" />
@@ -38,10 +39,10 @@ export const XlinkyFooter: React.FC = () => {
             <div className="flex items-center gap-3 pt-2">
               <span className="text-xs text-gray-400">تواصل فوري معنا:</span>
               <a
-                href="mailto:contact@aptdev.com"
+                href={`mailto:${contact.email}`}
                 className="text-xs font-mono text-[#69daff] hover:text-white transition-colors duration-200 underline-offset-4 hover:underline"
               >
-                contact@aptdev.com
+                {contact.email}
               </a>
             </div>
           </div>
@@ -130,17 +131,17 @@ export const XlinkyFooter: React.FC = () => {
             <div className="flex flex-col gap-3.5 text-xs text-gray-400">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#0069b0] shrink-0 mt-0.5" />
-                <span>المملكة العربية السعودية / الشرق الأوسط & عالمياً</span>
+                <span>{contact.location}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#0069b0] shrink-0" />
-                <a href="mailto:contact@aptdev.com" className="hover:text-white transition-colors">
-                  contact@aptdev.com
+                <a href={`mailto:${contact.email}`} className="hover:text-white transition-colors">
+                  {contact.email}
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#0069b0] shrink-0" />
-                <span dir="ltr" className="font-mono text-gray-300">+966 50 000 0000</span>
+                <span dir="ltr" className="font-mono text-gray-300">{contact.phone}</span>
               </div>
             </div>
           </div>

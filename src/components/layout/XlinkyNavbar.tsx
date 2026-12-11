@@ -28,6 +28,7 @@ export const XlinkyNavbar: React.FC = () => {
     { label: "مميزاتنا", href: "#features" },
     { label: "من نحن", href: "#about" },
     { label: "خدماتنا", href: "#services" },
+    { label: "تواصل معنا", href: "#contact" },
     { label: "الأسئلة الشائعة", href: "#faq" },
   ];
 

@@ -33,6 +33,14 @@ export interface ServiceItem {
   glowColor?: "primary" | "secondary" | string;
 }
 
+export interface ContactSettings {
+  email: string;
+  phone: string;
+  /** رقم واتساب بصيغة دولية بدون + أو مسافات */
+  whatsappNumber: string;
+  location: string;
+}
+
 export interface MetricItem {
   value: string;
   label: string;

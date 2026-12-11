@@ -12,8 +12,16 @@ import {
   loginAdmin,
   logoutAdmin,
   verifyAdminSession,
+  updateContactInfo,
 } from "@/app/actions/content";
-import { ProjectItem, ServiceItem } from "@/types";
+import {
+  fetchContacts,
+  updateContactStatus,
+  deleteContact,
+} from "@/app/actions/contact";
+import type { ContactRow } from "@/lib/db";
+import { DEFAULT_CONTACT } from "@/lib/siteConfig";
+import { ContactSettings, ProjectItem, ServiceItem } from "@/types";
 import {
   Sparkles,
   Plus,
@@ -35,6 +43,13 @@ import {
   Cpu,
   ArrowRight,
   Eye,
+  MessageSquare,
+  Mail,
+  RefreshCw,
+  Inbox,
+  Reply,
+  Phone,
+  MapPin,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -44,12 +59,21 @@ export default function DashboardPage() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Content Data
-  const [activeTab, setActiveTab] = useState<"projects" | "services">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "services" | "messages" | "settings">("projects");
   const [projectsEn, setProjectsEn] = useState<ProjectItem[]>([]);
   const [projectsAr, setProjectsAr] = useState<ProjectItem[]>([]);
   const [servicesEn, setServicesEn] = useState<ServiceItem[]>([]);
   const [servicesAr, setServicesAr] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Public contact settings
+  const [contact, setContact] = useState<ContactSettings>(DEFAULT_CONTACT);
+  const [contactSaving, setContactSaving] = useState(false);
+
+  // Contact Messages (MySQL)
+  const [contacts, setContacts] = useState<ContactRow[]>([]);
+  const [contactsLoading, setContactsLoading] = useState(false);
+  const [contactsError, setContactsError] = useState("");
 
   // Notifications
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -114,6 +138,7 @@ export default function DashboardPage() {
       setIsAuthenticated(valid);
       if (valid) {
         loadData();
+        loadContacts();
       }
     }
     checkAuth();
@@ -127,6 +152,7 @@ export default function DashboardPage() {
       setProjectsAr(data.projects.ar);
       setServicesEn(data.services.en);
       setServicesAr(data.services.ar);
+      setContact(data.contact || DEFAULT_CONTACT);
     } catch (err) {
       showToast("فشل تحميل البيانات من الخادم", "error");
     } finally {
@@ -137,6 +163,65 @@ export default function DashboardPage() {
   const showToast = (message: string, type: "success" | "error" = "success") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4000);
+  };
+
+  const loadContacts = async () => {
+    setContactsLoading(true);
+    setContactsError("");
+    try {
+      const res = await fetchContacts();
+      if (res.success && res.data) {
+        setContacts(res.data);
+      } else {
+        setContactsError(res.error || "تعذر تحميل الرسائل");
+      }
+    } catch {
+      setContactsError("تعذر الاتصال بقاعدة البيانات");
+    } finally {
+      setContactsLoading(false);
+    }
+  };
+
+  const handleContactStatus = async (id: number, status: "new" | "read" | "replied") => {
+    const res = await updateContactStatus(id, status);
+    if (res.success) {
+      setContacts((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
+      showToast(
+        status === "read"
+          ? "تم تمييز الرسالة كمقروءة"
+          : status === "replied"
+          ? "تم تمييز الرسالة كتم الرد عليها"
+          : "تمت إعادة الرسالة إلى الجديدة"
+      );
+    } else {
+      showToast(res.error || "فشل تحديث حالة الرسالة", "error");
+    }
+  };
+
+  const handleDeleteContact = async (id: number) => {
+    if (!confirm("هل أنت متأكد من حذف هذه الرسالة نهائياً؟")) return;
+    const res = await deleteContact(id);
+    if (res.success) {
+      setContacts((prev) => prev.filter((c) => c.id !== id));
+      showToast("تم حذف الرسالة بنجاح");
+    } else {
+      showToast(res.error || "فشل حذف الرسالة", "error");
+    }
+  };
+
+  const handleSaveContact = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setContactSaving(true);
+    try {
+      const res = await updateContactInfo(contact);
+      if (res.success) {
+        showToast("تم حفظ بيانات التواصل بنجاح، وستظهر فوراً في الموقع");
+      } else {
+        showToast(res.error || "فشل حفظ بيانات التواصل", "error");
+      }
+    } finally {
+      setContactSaving(false);
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -607,6 +692,35 @@ export default function DashboardPage() {
               <Terminal className="w-4 h-4" />
               <span>الخدمات والمميزات ({servicesEn.length})</span>
             </button>
+
+            <button
+              onClick={() => setActiveTab("messages")}
+              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
+                activeTab === "messages"
+                  ? "bg-white text-[#070e1b] shadow-md"
+                  : "text-on-surface-variant hover:text-white"
+              }`}
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>رسائل التواصل ({contacts.length})</span>
+              {contacts.filter((c) => c.status === "new").length > 0 && (
+                <span className="min-w-5 h-5 px-1.5 rounded-full bg-[#0069b0] text-white text-[10px] font-bold flex items-center justify-center">
+                  {contacts.filter((c) => c.status === "new").length}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab("settings")}
+              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
+                activeTab === "settings"
+                  ? "bg-white text-[#070e1b] shadow-md"
+                  : "text-on-surface-variant hover:text-white"
+              }`}
+            >
+              <Sliders className="w-4 h-4" />
+              <span>بيانات التواصل</span>
+            </button>
           </div>
 
           <div>
@@ -618,7 +732,7 @@ export default function DashboardPage() {
                 <Plus className="w-4 h-4" />
                 <span>إضافة مشروع جديد</span>
               </button>
-            ) : (
+            ) : activeTab === "services" ? (
               <button
                 onClick={handleNewService}
                 className="px-5 py-2.5 rounded-full bg-primary text-[#070e1b] font-display-hero text-xs sm:text-sm font-bold hover:bg-primary/90 transition-all shadow-lg flex items-center gap-2"
@@ -626,7 +740,16 @@ export default function DashboardPage() {
                 <Plus className="w-4 h-4" />
                 <span>إضافة ميزة / خدمة جديدة</span>
               </button>
-            )}
+            ) : activeTab === "messages" ? (
+              <button
+                onClick={loadContacts}
+                disabled={contactsLoading}
+                className="px-5 py-2.5 rounded-full hairline-pill text-white font-display-hero text-xs sm:text-sm font-bold hover:bg-white/10 transition-all flex items-center gap-2 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${contactsLoading ? "animate-spin" : ""}`} />
+                <span>تحديث الرسائل</span>
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -824,6 +947,300 @@ export default function DashboardPage() {
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {/* ------------------------------------------------ */}
+        {/* MESSAGES TAB (MySQL contacts inbox)              */}
+        {/* ------------------------------------------------ */}
+        {activeTab === "messages" && (
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-mono text-on-surface-variant tracking-wider uppercase">
+                INBOX // CONTACT FORM MESSAGES
+              </span>
+              <div className="flex items-center gap-2 text-[10px] font-mono">
+                <span className="px-2.5 py-1 rounded-full bg-[#0069b0]/20 text-[#69daff] border border-[#0069b0]/30">
+                  جديدة: {contacts.filter((c) => c.status === "new").length}
+                </span>
+                <span className="px-2.5 py-1 rounded-full hairline-pill text-on-surface-variant">
+                  الإجمالي: {contacts.length}
+                </span>
+              </div>
+            </div>
+
+            {contactsError && (
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <span>{contactsError}</span>
+                  <span className="text-amber-300/70 font-mono text-[10px]">
+                    تأكد من إعدادات DB_HOST / DB_USER / DB_PASSWORD / DB_NAME في بيئة النشر.
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {contactsLoading ? (
+              <div className="py-16 flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-2 border-secondary border-t-transparent rounded-full animate-spin" />
+                <span className="text-xs font-mono text-on-surface-variant">
+                  LOADING INBOX...
+                </span>
+              </div>
+            ) : contacts.length === 0 ? (
+              <div className="py-16 rounded-[2rem] apple-glass-card border-hairline flex flex-col items-center gap-3 text-center px-6">
+                <div className="w-14 h-14 rounded-2xl hairline-pill flex items-center justify-center text-on-surface-variant">
+                  <Inbox className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-white">لا توجد رسائل بعد</h3>
+                <p className="text-xs text-on-surface-variant max-w-sm leading-relaxed">
+                  ستظهر هنا كل الرسائل الواردة من نموذج التواصل في الصفحة الرئيسية.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {contacts.map((msg) => {
+                  const date = msg.created_at
+                    ? new Date(String(msg.created_at).replace(" ", "T"))
+                    : null;
+                  const dateLabel =
+                    date && !isNaN(date.getTime())
+                      ? date.toLocaleString("ar", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })
+                      : String(msg.created_at || "");
+
+                  return (
+                    <article
+                      key={msg.id}
+                      className={`rounded-[1.5rem] apple-glass-card border-hairline p-5 flex flex-col gap-4 text-start transition-all ${
+                        msg.status === "new" ? "ring-1 ring-[#0069b0]/40" : ""
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-11 h-11 rounded-xl hairline-pill flex items-center justify-center text-secondary font-display-hero font-bold text-base shrink-0">
+                            {msg.name?.charAt(0)?.toUpperCase() || "?"}
+                          </div>
+                          <div className="flex flex-col min-w-0">
+                            <h3 className="text-sm font-bold text-white truncate">{msg.name}</h3>
+                            <a
+                              href={`mailto:${msg.email}`}
+                              dir="ltr"
+                              className="text-xs font-mono text-on-surface-variant hover:text-secondary transition-colors truncate text-start"
+                            >
+                              {msg.email}
+                            </a>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold font-mono ${
+                              msg.status === "new"
+                                ? "bg-[#0069b0]/20 text-[#69daff] border border-[#0069b0]/30"
+                                : msg.status === "replied"
+                                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                                : "hairline-pill text-on-surface-variant"
+                            }`}
+                          >
+                            {msg.status === "new"
+                              ? "جديدة"
+                              : msg.status === "replied"
+                              ? "تم الرد"
+                              : "مقروءة"}
+                          </span>
+                          <span className="text-[10px] font-mono text-on-surface-variant whitespace-nowrap">
+                            {dateLabel}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-2">
+                        {msg.discipline && (
+                          <span className="self-start px-2.5 py-1 rounded-md bg-[#422991]/15 text-[#b3a4ff] text-[10px] font-mono">
+                            {msg.discipline}
+                          </span>
+                        )}
+                        <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap break-words">
+                          {msg.objective}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-hairline-subtle">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {msg.status === "new" && (
+                            <button
+                              onClick={() => handleContactStatus(msg.id, "read")}
+                              className="px-3 py-1.5 rounded-lg text-[11px] font-semibold hairline-pill text-on-surface-variant hover:text-white transition-all flex items-center gap-1.5"
+                            >
+                              <Mail className="w-3.5 h-3.5" />
+                              <span>تمييز كمقروءة</span>
+                            </button>
+                          )}
+                          {msg.status !== "replied" ? (
+                            <button
+                              onClick={() => handleContactStatus(msg.id, "replied")}
+                              className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/25 transition-all flex items-center gap-1.5"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>تم الرد</span>
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => handleContactStatus(msg.id, "new")}
+                              className="px-3 py-1.5 rounded-lg text-[11px] font-semibold hairline-pill text-on-surface-variant hover:text-white transition-all flex items-center gap-1.5"
+                            >
+                              <RefreshCw className="w-3.5 h-3.5" />
+                              <span>إعادة كجديدة</span>
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <a
+                            href={`mailto:${msg.email}?subject=${encodeURIComponent(
+                              "رد على استفسارك - aptdev"
+                            )}`}
+                            className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#0069b0]/20 text-[#69daff] border border-[#0069b0]/30 hover:bg-[#0069b0]/30 transition-all flex items-center gap-1.5"
+                          >
+                            <Reply className="w-3.5 h-3.5" />
+                            <span>رد بالبريد</span>
+                          </a>
+                          <button
+                            onClick={() => handleDeleteContact(msg.id)}
+                            className="p-2 rounded-lg hairline-pill text-on-surface-variant hover:text-red-400 hover:bg-red-500/10 transition-all"
+                            title="حذف الرسالة"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ------------------------------------------------ */}
+        {/* CONTACT SETTINGS TAB                             */}
+        {/* ------------------------------------------------ */}
+        {activeTab === "settings" && (
+          <div className="flex flex-col gap-6">
+            <span className="text-xs font-mono text-on-surface-variant tracking-wider uppercase">
+              PUBLIC CONTACT SETTINGS // SITE-WIDE
+            </span>
+
+            <form
+              onSubmit={handleSaveContact}
+              className="w-full max-w-3xl rounded-[2rem] apple-glass-card border-hairline p-6 sm:p-8 flex flex-col gap-5 text-start"
+            >
+              <div className="flex flex-col gap-1">
+                <h2 className="text-lg font-bold font-display-hero text-white">
+                  بيانات التواصل في الموقع
+                </h2>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  تظهر هذه البيانات في قسم التواصل، الفوتر، وزر الواتساب العائم. تُحفظ في
+                  data/content.json وتُطبَّق فوراً بعد الحفظ.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-mono text-on-surface-variant flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5" />
+                    البريد الإلكتروني
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    dir="ltr"
+                    value={contact.email}
+                    onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                    placeholder="contact@aptdev.com"
+                    className="w-full px-3 py-2.5 rounded-xl bg-surface-container-lowest border border-white/10 text-white text-sm font-mono focus:outline-none focus:border-secondary text-start"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-mono text-on-surface-variant flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5" />
+                    رقم الهاتف
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    dir="ltr"
+                    value={contact.phone}
+                    onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                    placeholder="+966 50 000 0000"
+                    className="w-full px-3 py-2.5 rounded-xl bg-surface-container-lowest border border-white/10 text-white text-sm font-mono focus:outline-none focus:border-secondary text-start"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-mono text-on-surface-variant flex items-center gap-1.5">
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    رقم واتساب (بالصيغة الدولية)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    dir="ltr"
+                    value={contact.whatsappNumber}
+                    onChange={(e) =>
+                      setContact({ ...contact, whatsappNumber: e.target.value })
+                    }
+                    placeholder="966500000000"
+                    className="w-full px-3 py-2.5 rounded-xl bg-surface-container-lowest border border-white/10 text-white text-sm font-mono focus:outline-none focus:border-secondary text-start"
+                  />
+                  <span className="text-[10px] text-on-surface-variant font-mono">
+                    أرقام فقط، بدون + أو مسافات (مثال: 9665xxxxxxxx)
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-mono text-on-surface-variant flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5" />
+                    الموقع الجغرافي
+                  </label>
+                  <input
+                    type="text"
+                    value={contact.location}
+                    onChange={(e) => setContact({ ...contact, location: e.target.value })}
+                    placeholder="المملكة العربية السعودية / الشرق الأوسط & عالمياً"
+                    className="w-full px-3 py-2.5 rounded-xl bg-surface-container-lowest border border-white/10 text-white text-sm focus:outline-none focus:border-secondary text-start"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-hairline">
+                <span className="text-[11px] font-mono text-on-surface-variant">
+                  WHATSAPP: {contact.whatsappNumber.replace(/\D/g, "") || "—"}
+                </span>
+                <button
+                  type="submit"
+                  disabled={contactSaving}
+                  className="px-6 py-2.5 rounded-full bg-secondary text-[#070e1b] font-display-hero text-xs sm:text-sm font-bold hover:bg-secondary/90 transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {contactSaving ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>جاري الحفظ...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>حفظ بيانات التواصل</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </main>

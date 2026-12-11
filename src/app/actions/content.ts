@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getDynamicContent, saveDynamicContent, ContentStoreData } from "@/lib/contentStore";
-import { ProjectItem, ServiceItem } from "@/types";
+import { ContactSettings, ProjectItem, ServiceItem } from "@/types";
 
 const ADMIN_COOKIE_NAME = "aptdev_admin_session";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -72,6 +72,44 @@ export async function logoutAdmin(): Promise<void> {
  */
 export async function fetchContent(): Promise<ContentStoreData> {
   return await getDynamicContent();
+}
+
+/**
+ * Update public contact settings (email, phone, whatsapp, location)
+ */
+export async function updateContactInfo(
+  contact: ContactSettings
+): Promise<{ success: boolean; error?: string }> {
+  const isAuth = await verifyAdminSession();
+  if (!isAuth) {
+    return { success: false, error: "غير مصرح لك بإجراء هذه العملية" };
+  }
+
+  const email = (contact.email || "").trim();
+  const phone = (contact.phone || "").trim();
+  const whatsappNumber = (contact.whatsappNumber || "").replace(/[^\d]/g, "");
+  const location = (contact.location || "").trim();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return { success: false, error: "يرجى إدخال بريد إلكتروني صحيح" };
+  }
+  if (phone.length < 6) {
+    return { success: false, error: "يرجى إدخال رقم هاتف صحيح" };
+  }
+  if (whatsappNumber.length < 8) {
+    return { success: false, error: "يرجى إدخال رقم واتساب صحيح بالصيغة الدولية" };
+  }
+
+  const data = await getDynamicContent();
+  data.contact = { email, phone, whatsappNumber, location };
+  const ok = await saveDynamicContent(data);
+
+  if (ok) {
+    revalidatePath("/");
+    revalidatePath("/dashboard");
+    return { success: true };
+  }
+  return { success: false, error: "فشل حفظ بيانات التواصل" };
 }
 
 /**

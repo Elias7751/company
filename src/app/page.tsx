@@ -1,48 +1,19 @@
-"use client";
+import { getDynamicContent } from "@/lib/contentStore";
+import { DEFAULT_CONTACT } from "@/lib/siteConfig";
+import { HomeClient } from "@/components/home/HomeClient";
+import type { ContactSettings } from "@/types";
 
-import React, { useEffect } from "react";
-import { XlinkyNavbar } from "@/components/layout/XlinkyNavbar";
-import { XlinkyHero } from "@/components/sections/XlinkyHero";
-import { XlinkyFeatures } from "@/components/sections/XlinkyFeatures";
-import { XlinkyAbout } from "@/components/sections/XlinkyAbout";
-import { XlinkyServices } from "@/components/sections/XlinkyServices";
-import { XlinkyFaq } from "@/components/sections/XlinkyFaq";
-import { XlinkyFooter } from "@/components/layout/XlinkyFooter";
+// بيانات التواصل قابلة للتعديل من لوحة التحكم، لذلك نقرأها عند كل طلب.
+export const dynamic = "force-dynamic";
 
-export default function Home() {
-  useEffect(() => {
-    document.documentElement.lang = "ar";
-    document.documentElement.dir = "rtl";
-  }, []);
+export default async function Home() {
+  let contact: ContactSettings = DEFAULT_CONTACT;
+  try {
+    const content = await getDynamicContent();
+    contact = content.contact || DEFAULT_CONTACT;
+  } catch {
+    // في حال تعذر قراءة ملف المحتوى نستخدم القيم الافتراضية
+  }
 
-  return (
-    <div
-      className="relative min-h-screen bg-[#fcfeff] text-[#131423] overflow-x-hidden selection:bg-[#0069b0] selection:text-white"
-      dir="rtl"
-    >
-      {/* 1. Floating Header Navigation */}
-      <XlinkyNavbar />
-
-      {/* Main Content Sections (Exact X-Linky Sequence) */}
-      <main className="w-full flex flex-col">
-        {/* 2. Hero Section */}
-        <XlinkyHero />
-
-        {/* 3. Features Section (لماذا XLinkY ؟) */}
-        <XlinkyFeatures />
-
-        {/* 4. About Us Section (من نحن + Bash Terminal) */}
-        <XlinkyAbout />
-
-        {/* 5. Services Section (خدمات XLinkY التقنية المتكاملة) */}
-        <XlinkyServices />
-
-        {/* 6. FAQ Section (أكثر الأسئلة التي يطرحها عملاؤنا) */}
-        <XlinkyFaq />
-      </main>
-
-      {/* 7. Official XLinkY Footer */}
-      <XlinkyFooter />
-    </div>
-  );
+  return <HomeClient contact={contact} />;
 }
