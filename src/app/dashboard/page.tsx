@@ -559,7 +559,7 @@ export default function DashboardPage() {
 
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2 text-start">
-              <label className="text-xs font-mono text-on-surface-variant">كلمة المرور (Default: admin123)</label>
+              <label className="text-xs font-mono text-on-surface-variant">كلمة المرور</label>
               <input
                 type="password"
                 required
