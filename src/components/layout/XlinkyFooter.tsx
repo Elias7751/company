@@ -36,7 +36,7 @@ export const XlinkyFooter: React.FC<{ contact: ContactSettings }> = ({ contact }
               شريكك التقني المعتمد في بناء المنصات الرقمية السريعة، تطبيقات الجوال المتقدمة، وهندسة الأنظمة المؤسسية بأعلى معايير السرعة، الأمان، والتصميم التفاعلي.
             </p>
 
-            <div className="flex items-center gap-3 pt-2">
+            {contact.email && <div className="flex items-center gap-3 pt-2">
               <span className="text-xs text-gray-400">تواصل فوري معنا:</span>
               <a
                 href={`mailto:${contact.email}`}
@@ -44,7 +44,7 @@ export const XlinkyFooter: React.FC<{ contact: ContactSettings }> = ({ contact }
               >
                 {contact.email}
               </a>
-            </div>
+            </div>}
           </div>
 
           {/* Col 2: Quick Links (2 cols) */}
@@ -133,16 +133,16 @@ export const XlinkyFooter: React.FC<{ contact: ContactSettings }> = ({ contact }
                 <MapPin className="w-4 h-4 text-[#0069b0] shrink-0 mt-0.5" />
                 <span>{contact.location}</span>
               </div>
-              <div className="flex items-center gap-2.5">
+              {contact.email && <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#0069b0] shrink-0" />
                 <a href={`mailto:${contact.email}`} className="hover:text-white transition-colors">
                   {contact.email}
                 </a>
-              </div>
-              <div className="flex items-center gap-2.5">
+              </div>}
+              {contact.phone && <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#0069b0] shrink-0" />
                 <span dir="ltr" className="font-mono text-gray-300">{contact.phone}</span>
-              </div>
+              </div>}
             </div>
           </div>
         </div>

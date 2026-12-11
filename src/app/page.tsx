@@ -15,5 +15,10 @@ export default async function Home() {
     // في حال تعذر قراءة ملف المحتوى نستخدم القيم الافتراضية
   }
 
-  return <HomeClient contact={contact} />;
+  return (
+    <HomeClient
+      contact={contact}
+      aiEnabled={Boolean(process.env.GEMINI_API_KEY)}
+    />
+  );
 }

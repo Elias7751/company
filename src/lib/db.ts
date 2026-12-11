@@ -8,14 +8,18 @@ let pool: mysql.Pool | null = null;
  * gracefully instead of crashing the whole site.
  */
 export function getPool(): mysql.Pool | null {
-  if (!process.env.DB_HOST) return null;
+  const host = process.env.DB_HOST;
+  const user = process.env.DB_USER;
+  const password = process.env.DB_PASSWORD;
+  const database = process.env.DB_NAME;
+  if (!host || !user || !password || !database) return null;
   if (!pool) {
     pool = mysql.createPool({
-      host: process.env.DB_HOST,
+      host,
       port: Number(process.env.DB_PORT || 3306),
-      user: process.env.DB_USER || "root",
-      password: process.env.DB_PASSWORD || "",
-      database: process.env.DB_NAME || "aptdev",
+      user,
+      password,
+      database,
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
@@ -35,7 +39,7 @@ let schemaReady = false;
 export async function ensureSchema(): Promise<mysql.Pool> {
   const p = getPool();
   if (!p) {
-    throw new Error("قاعدة البيانات غير مُهيأة (DB_HOST غير موجود)");
+    throw new Error("إعداد MySQL غير مكتمل. تحقق من DB_HOST وDB_USER وDB_PASSWORD وDB_NAME.");
   }
   if (!schemaReady) {
     await p.query(`

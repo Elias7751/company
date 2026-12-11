@@ -34,6 +34,8 @@ export const XlinkyContact: React.FC<{ contact: ContactSettings }> = ({ contact 
   const [objective, setObjective] = useState("");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const whatsappDigits = contact.whatsappNumber.replace(/\D/g, "");
+  const phoneHref = contact.phone.replace(/[^\d+]/g, "");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,7 +86,7 @@ export const XlinkyContact: React.FC<{ contact: ContactSettings }> = ({ contact 
             لنبدأ <span className="gradient-text-xlinky">مشروعك القادم</span> معاً
           </h2>
           <p className="text-sm sm:text-base text-[#535461] mt-3 leading-relaxed">
-            أخبرنا بتفاصيل فكرتك وسيعود إليك فريقنا التقني بخطة واضحة خلال 24 ساعة عمل.
+            أرسل تفاصيل فكرتك، وسيراجع فريق aptdev رسالتك ويتواصل معك عبر بيانات الاتصال التي أدخلتها.
           </p>
         </div>
 
@@ -94,7 +96,7 @@ export const XlinkyContact: React.FC<{ contact: ContactSettings }> = ({ contact 
             <div className="xlinky-card rounded-3xl p-6 sm:p-8 flex flex-col gap-5">
               <h3 className="text-lg font-bold text-[#131423]">قنوات التواصل المباشر</h3>
 
-              <a
+              {contact.email && <a
                 href={`mailto:${contact.email}`}
                 className="flex items-center gap-3 p-3 rounded-2xl bg-[#f6f9fc] hover:bg-[#e7f4ff] transition-colors group"
               >
@@ -107,10 +109,10 @@ export const XlinkyContact: React.FC<{ contact: ContactSettings }> = ({ contact 
                     {contact.email}
                   </span>
                 </span>
-              </a>
+              </a>}
 
-              <a
-                href={`https://wa.me/${contact.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
+              {whatsappDigits.length >= 8 && <a
+                href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
                   WHATSAPP_MESSAGE
                 )}`}
                 target="_blank"
@@ -124,10 +126,10 @@ export const XlinkyContact: React.FC<{ contact: ContactSettings }> = ({ contact 
                   <span className="text-[11px] text-[#535461]">واتساب</span>
                   <span className="text-sm font-bold text-[#131423]">محادثة فورية مع الفريق</span>
                 </span>
-              </a>
+              </a>}
 
-              <a
-                href={`tel:${contact.phone.replace(/\s/g, "")}`}
+              {phoneHref.length >= 6 && <a
+                href={`tel:${phoneHref}`}
                 className="flex items-center gap-3 p-3 rounded-2xl bg-[#f6f9fc] hover:bg-[#e7f4ff] transition-colors group"
               >
                 <span className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#0069b0] shadow-sm group-hover:scale-105 transition-transform">
@@ -139,7 +141,13 @@ export const XlinkyContact: React.FC<{ contact: ContactSettings }> = ({ contact 
                     {contact.phone}
                   </span>
                 </span>
-              </a>
+              </a>}
+
+              {!contact.email && whatsappDigits.length < 8 && phoneHref.length < 6 && (
+                <p className="text-xs text-[#535461] leading-relaxed">
+                  استخدم النموذج لإرسال رسالتك، وسيتم تحديث قنوات التواصل المباشر قريبًا.
+                </p>
+              )}
 
               <div className="hairline-divider sm:block hidden" />
 
@@ -150,7 +158,7 @@ export const XlinkyContact: React.FC<{ contact: ContactSettings }> = ({ contact 
                 </li>
                 <li className="flex items-center gap-2">
                   <Clock3 className="w-4 h-4 text-[#0069b0]" />
-                  <span>متوسط وقت الرد: أقل من 24 ساعة</span>
+                  <span>نراجع الرسائل ونتواصل معك في أقرب وقت</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#0069b0]" />

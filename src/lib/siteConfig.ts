@@ -7,8 +7,8 @@ import type { ContactSettings } from "@/types";
  */
 export const DEFAULT_CONTACT: ContactSettings = {
   email: "contact@aptdev.com",
-  phone: "+966 50 000 0000",
-  whatsappNumber: "966500000000",
+  phone: "",
+  whatsappNumber: "",
   location: "المملكة العربية السعودية / الشرق الأوسط & عالمياً",
 };
 

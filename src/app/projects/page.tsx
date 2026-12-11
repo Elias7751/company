@@ -1,17 +1,11 @@
+import type { Metadata } from "next";
 import { siteData } from "@/lib/data";
 import { ProjectItem, Language } from "@/types";
 import Link from "next/link";
 import { ArrowLeft, Code2, Layers } from "lucide-react";
-export const metadata = async ({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) => {
-  const { lang = "ar" as Language } = await searchParams;
-  return {
-    title: `أعمالنا | aptdev`,
-    description: "مشاريع aptdev في التصميم والتطوير والتجسيد المعماري والتقنيات الإبداعية.",
-  };
+export const metadata: Metadata = {
+  title: "أعمالنا | aptdev",
+  description: "مشاريع aptdev في التصميم والتطوير والتجسيد المعماري والتقنيات الإبداعية.",
 };
 
 export default async function ProjectsPage({
@@ -19,8 +13,9 @@ export default async function ProjectsPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { lang = "ar" } = await searchParams;
-  const language = lang as Language;
+  const params = await searchParams;
+  const requestedLanguage = Array.isArray(params.lang) ? params.lang[0] : params.lang;
+  const language: Language = requestedLanguage === "en" ? "en" : "ar";
   const isRTL = language === "ar";
 
   const data = siteData[language];
@@ -31,6 +26,15 @@ export default async function ProjectsPage({
     { id: "webgl", label: isRTL ? "منصات و WebGL" : "WebGL & Platform" },
     { id: "motion", label: isRTL ? "هوية وأنيميشن" : "Motion & Brand" },
   ];
+  const requestedCategory = Array.isArray(params.category)
+    ? params.category[0]
+    : params.category;
+  const selectedCategory = categories.some((category) => category.id === requestedCategory)
+    ? requestedCategory!
+    : "all";
+  const filteredProjects = selectedCategory === "all"
+    ? projects
+    : projects.filter((project) => project.categoryKey === selectedCategory);
 
   return (
     <div className="min-h-screen bg-[#fcfeff] text-[#131423]">
@@ -58,21 +62,28 @@ export default async function ProjectsPage({
       {/* Filter Tabs */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
         <div className="flex flex-wrap gap-2 justify-center">
-          {categories.map((cat) => (
-            <button
+          {categories.map((cat) => {
+            const isSelected = selectedCategory === cat.id;
+            return <Link
               key={cat.id}
-              className="px-4 py-2 rounded-full text-xs font-bold border border-[#131423]/10 text-[#535461] hover:bg-[#0069b0] hover:text-white hover:border-[#0069b0] transition-all duration-200"
+              href={`/projects?lang=${language}&category=${cat.id}`}
+              aria-current={isSelected ? "page" : undefined}
+              className={`px-4 py-2 rounded-full text-xs font-bold border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0069b0] focus-visible:ring-offset-2 ${
+                isSelected
+                  ? "bg-[#0069b0] border-[#0069b0] text-white"
+                  : "border-[#131423]/10 text-[#535461] hover:bg-[#0069b0] hover:text-white hover:border-[#0069b0]"
+              }`}
             >
               {cat.label}
-            </button>
-          ))}
+            </Link>;
+          })}
         </div>
       </div>
 
       {/* Projects Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project: ProjectItem) => (
+          {filteredProjects.map((project: ProjectItem) => (
             <Link
               key={project.id}
               href={`/projects/${project.id}?lang=${language}`}
@@ -138,6 +149,11 @@ export default async function ProjectsPage({
             </Link>
           ))}
         </div>
+        {filteredProjects.length === 0 && (
+          <p className="py-16 text-center text-sm text-[#535461]" role="status">
+            {isRTL ? "لا توجد مشاريع ضمن هذا التصنيف حالياً." : "No projects are available in this category yet."}
+          </p>
+        )}
       </div>
     </div>
   );

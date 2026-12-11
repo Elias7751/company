@@ -14,7 +14,10 @@ import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { AiAssistant } from "@/components/layout/AiAssistant";
 import type { ContactSettings } from "@/types";
 
-export const HomeClient: React.FC<{ contact: ContactSettings }> = ({ contact }) => {
+export const HomeClient: React.FC<{
+  contact: ContactSettings;
+  aiEnabled: boolean;
+}> = ({ contact, aiEnabled }) => {
   useEffect(() => {
     document.documentElement.lang = "ar";
     document.documentElement.dir = "rtl";
@@ -59,7 +62,7 @@ export const HomeClient: React.FC<{ contact: ContactSettings }> = ({ contact }) 
       <WhatsAppButton number={contact.whatsappNumber} />
 
       {/* AI assistant (lead capture + archived conversations) */}
-      <AiAssistant contact={contact} />
+      {aiEnabled && <AiAssistant contact={contact} />}
     </div>
   );
 };

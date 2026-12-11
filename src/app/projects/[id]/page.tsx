@@ -1,21 +1,24 @@
+import type { Metadata } from "next";
 import { siteData } from "@/lib/data";
 import { getDynamicContent } from "@/lib/contentStore";
 import { DEFAULT_CONTACT } from "@/lib/siteConfig";
 import { ProjectItem, ProjectStat, Language } from "@/types";
 import Link from "next/link";
-import { ArrowLeft, Mail, Phone, Clock, Code2 } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Clock, Code2, MessageCircle } from "lucide-react";
 import { AiAssistant } from "@/components/layout/AiAssistant";
 
-export const metadata = async ({
+export async function generateMetadata({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) => {
+}): Promise<Metadata> {
   const { id } = await params;
-  const { lang = "ar" as Language } = await searchParams;
-  const data = siteData[lang as Language];
+  const query = await searchParams;
+  const requestedLanguage = Array.isArray(query.lang) ? query.lang[0] : query.lang;
+  const language: Language = requestedLanguage === "en" ? "en" : "ar";
+  const data = siteData[language];
   const project = data.portfolioSection.items.find(
     (p: ProjectItem) => p.id === id
   );
@@ -43,7 +46,7 @@ export const metadata = async ({
       ],
     },
   };
-};
+}
 
 export default async function ProjectDetailPage({
   params,
@@ -53,8 +56,9 @@ export default async function ProjectDetailPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { id } = await params;
-  const { lang = "ar" } = await searchParams;
-  const language = lang as Language;
+  const query = await searchParams;
+  const requestedLanguage = Array.isArray(query.lang) ? query.lang[0] : query.lang;
+  const language: Language = requestedLanguage === "en" ? "en" : "ar";
   const isRTL = language === "ar";
 
   const data = siteData[language];
@@ -111,7 +115,7 @@ export default async function ProjectDetailPage({
           </Link>
 
           <div className="flex items-center gap-3">
-            <a
+            {contact.email && <a
               href={`mailto:${contact.email}?subject=${encodeURIComponent(
                 `استفسار حول مشروع: ${project.title}`
               )}`}
@@ -119,8 +123,8 @@ export default async function ProjectDetailPage({
               title="تواصل عبر البريد الإلكتروني"
             >
               <Mail className="w-4 h-4" />
-            </a>
-            <a
+            </a>}
+            {contact.whatsappNumber.replace(/\D/g, "").length >= 8 && <a
               href={`https://wa.me/${contact.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
                 `مرحباً، أود الاستفسار حول مشروع: ${project.title}`
               )}`}
@@ -129,8 +133,8 @@ export default async function ProjectDetailPage({
               className="p-2 rounded-full bg-[#0069b0] text-white hover:bg-[#422991] transition-all"
               title="تواصل عبر واتساب"
             >
-              <Phone className="w-4 h-4" />
-            </a>
+              <MessageCircle className="w-4 h-4" />
+            </a>}
           </div>
         </div>
       </header>
@@ -278,7 +282,7 @@ export default async function ProjectDetailPage({
                 >
                   <span>طلب مشروع مماثل</span>
                 </Link>
-                <a
+                {contact.email && <a
                   href={`mailto:${contact.email}?subject=${encodeURIComponent(
                     `استفسار: ${project.title}`
                   )}`}
@@ -286,7 +290,7 @@ export default async function ProjectDetailPage({
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>مراسلتنا</span>
-                </a>
+                </a>}
               </div>
             </div>
           </div>
@@ -359,7 +363,7 @@ export default async function ProjectDetailPage({
         </section>
       </main>
 
-      <AiAssistant contact={contact} />
+      {process.env.GEMINI_API_KEY && <AiAssistant contact={contact} />}
     </article>
   );
 }

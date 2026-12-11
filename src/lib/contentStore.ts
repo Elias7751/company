@@ -41,10 +41,17 @@ const seedData: SeedData = contentData as unknown as SeedData;
 function normalizeContact(
   data: { contact?: Partial<ContactSettings> } | null | undefined
 ): ContactSettings {
-  return {
+  const contact = {
     ...DEFAULT_CONTACT,
     ...(data?.contact || {}),
   };
+
+  // Do not publish example numbers that may have been saved by older builds.
+  if (contact.phone.replace(/\D/g, "") === "966500000000") contact.phone = "";
+  if (contact.whatsappNumber.replace(/\D/g, "") === "966500000000") {
+    contact.whatsappNumber = "";
+  }
+  return contact;
 }
 
 export async function getDynamicContent(): Promise<ContentStoreData> {

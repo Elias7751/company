@@ -93,10 +93,10 @@ export async function updateContactInfo(
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     return { success: false, error: "يرجى إدخال بريد إلكتروني صحيح" };
   }
-  if (phone.length < 6) {
+  if (phone && phone.replace(/\D/g, "").length < 6) {
     return { success: false, error: "يرجى إدخال رقم هاتف صحيح" };
   }
-  if (whatsappNumber.length < 8) {
+  if (whatsappNumber && (whatsappNumber.length < 8 || whatsappNumber.length > 15)) {
     return { success: false, error: "يرجى إدخال رقم واتساب صحيح بالصيغة الدولية" };
   }
 
