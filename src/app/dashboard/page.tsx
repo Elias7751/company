@@ -752,6 +752,26 @@ export default function DashboardPage() {
       ]
     : [];
 
+  const healthHint = health
+    ? !health.contentWritable
+      ? "الحفظ من اللوحة يحتاج مجلد data قابلاً للكتابة — أعد نشر الحاوية بإصدار Dockerfile الحالي لضبط الصلاحيات تلقائياً."
+      : !health.dbConnected
+      ? !health.dbConfigured
+        ? `أضف المتغيرات الناقصة في Stack ← Environment variables: ${health.dbMissingEnv.join(", ")}`
+        : health.dbError?.includes("PUBLIC_KEY_RETRIEVAL")
+        ? "خادم MySQL 8 يستخدم caching_sha2_password. تمت إضافة allowPublicKeyRetrieval في آخر تحديث — اسحب آخر commit وأعد النشر."
+        : health.dbError?.includes("ER_ACCESS_DENIED")
+        ? "تحقق من DB_USER وDB_PASSWORD، ومن أن المستخدم يملك صلاحيات على قاعدة DB_NAME."
+        : health.dbError?.includes("ECONNREFUSED")
+        ? "تعذر الوصول إلى منفذ MySQL. إن كانت MySQL حاوية أخرى، استخدم اسم الحاوية على نفس الشبكة أو انشر المنفذ 3306."
+        : health.dbError?.includes("ER_BAD_DB")
+        ? "قاعدة البيانات المحددة في DB_NAME غير موجودة. أنشئها أو صحّح الاسم."
+        : "راجع تفاصيل خطأ MySQL أعلاه وتأكد من صحة بيانات الاتصال في Portainer."
+      : !health.aiConfigured
+      ? "أضف GEMINI_API_KEY في متغيرات Stack داخل Portainer ثم أعد النشر لتفعيل المساعد."
+      : null
+    : null;
+
   return (
     <div className="min-h-screen bg-[#070e1b] text-on-surface flex flex-col selection:bg-secondary selection:text-[#070e1b]">
       {/* Toast Notification */}
@@ -886,13 +906,9 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {health && (!health.contentWritable || !health.dbConnected || !health.aiConfigured) && (
+          {healthHint && (
             <p className="text-[10px] text-amber-300/80 font-mono leading-relaxed">
-              {!health.contentWritable
-                ? "الحفظ من اللوحة يحتاج مجلد data قابلاً للكتابة — أعد نشر الحاوية بإصدار Dockerfile الحالي لضبط الصلاحيات تلقائياً."
-                : !health.dbConnected
-                ? "اضبط DB_HOST وDB_USER وDB_PASSWORD وDB_NAME في متغيرات Stack داخل Portainer ثم أعد النشر."
-                : "أضف GEMINI_API_KEY في متغيرات Stack داخل Portainer ثم أعد النشر لتفعيل المساعد."}
+              {healthHint}
             </p>
           )}
         </div>

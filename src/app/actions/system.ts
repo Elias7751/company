@@ -23,6 +23,18 @@ function shortError(err: unknown): string {
   if (e.code === "ENOTFOUND") return "ENOTFOUND — اسم المضيف غير صحيح (DB_HOST)";
   if (e.code === "ER_ACCESS_DENIED_ERROR") return "ER_ACCESS_DENIED_ERROR — اسم المستخدم أو كلمة المرور غير صحيحة";
   if (e.code === "ER_BAD_DB_ERROR") return "ER_BAD_DB_ERROR — قاعدة البيانات غير موجودة (DB_NAME)";
+  if (e.code === "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED" || e.code === "ER_PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED") {
+    return "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED — مصادقة MySQL 8 تحتاج allowPublicKeyRetrieval (تمت إضافتها في آخر تحديث)";
+  }
+  if (e.code === "ER_NOT_SUPPORTED_AUTH_MODE") {
+    return "ER_NOT_SUPPORTED_AUTH_MODE — وضع مصادقة MySQL غير مدعوم";
+  }
+  if (e.code === "ETIMEDOUT" || e.code === "PROTOCOL_SEQUENCE_TIMEOUT") {
+    return "ETIMEDOUT — انتهت مهلة الاتصال بخادم MySQL";
+  }
+  if (e.code === "ER_TABLEACCESS_DENIED_ERROR") {
+    return "ER_TABLEACCESS_DENIED_ERROR — المستخدم لا يملك صلاحية إنشاء/قراءة الجداول";
+  }
   return e.code || e.message?.slice(0, 140) || "خطأ غير معروف";
 }
 

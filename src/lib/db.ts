@@ -26,6 +26,10 @@ export function getPool(): mysql.Pool | null {
       charset: "utf8mb4",
       connectTimeout: 10000,
       dateStrings: true,
+      // MySQL 8 uses caching_sha2_password. Without TLS, mysql2 must request
+      // the server's public key to finish authentication; otherwise it fails
+      // with PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED on a fresh connection.
+      allowPublicKeyRetrieval: true,
     });
   }
   return pool;
