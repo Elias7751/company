@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { siteData } from "@/lib/data";
 import { getDynamicContent } from "@/lib/contentStore";
 import { DEFAULT_CONTACT } from "@/lib/siteConfig";
 import { ProjectItem, ProjectStat, Language } from "@/types";
 import Link from "next/link";
 import { ArrowLeft, Mail, Phone, Clock, Code2, MessageCircle } from "lucide-react";
 import { AiAssistant } from "@/components/layout/AiAssistant";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -18,8 +19,8 @@ export async function generateMetadata({
   const query = await searchParams;
   const requestedLanguage = Array.isArray(query.lang) ? query.lang[0] : query.lang;
   const language: Language = requestedLanguage === "en" ? "en" : "ar";
-  const data = siteData[language];
-  const project = data.portfolioSection.items.find(
+  const content = await getDynamicContent();
+  const project = content.projects[language].find(
     (p: ProjectItem) => p.id === id
   );
 
@@ -61,8 +62,8 @@ export default async function ProjectDetailPage({
   const language: Language = requestedLanguage === "en" ? "en" : "ar";
   const isRTL = language === "ar";
 
-  const data = siteData[language];
-  const project = data.portfolioSection.items.find(
+  const data = await getDynamicContent();
+  const project = data.projects[language].find(
     (p: ProjectItem) => p.id === id
   ) as ProjectItem;
 
@@ -307,12 +308,12 @@ export default async function ProjectDetailPage({
                 href={`/projects?lang=${language}`}
                 className="text-xs font-bold text-[#0069b0] hover:text-[#422991] transition-colors"
               >
-                {isRTL ? "عرض全部 الأعمال" : "View All Projects"}
+                {isRTL ? "عرض كافة الأعمال" : "View All Projects"}
               </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {data.portfolioSection.items
+              {data.projects[language]
                 .filter((p: ProjectItem) => p.id !== project.id)
                 .slice(0, 3)
                 .map((related: ProjectItem) => (

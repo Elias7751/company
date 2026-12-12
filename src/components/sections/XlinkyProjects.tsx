@@ -6,7 +6,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 
-export const XlinkyProjects: React.FC = () => {
+export const XlinkyProjects: React.FC<{
+  projects?: { ar: ProjectItem[]; en: ProjectItem[] };
+}> = ({ projects: dynamicProjects }) => {
   const [lang, setLang] = useState<"ar" | "en">("ar");
 
   useEffect(() => {
@@ -16,8 +18,10 @@ export const XlinkyProjects: React.FC = () => {
     }
   }, []);
 
-  const data = siteData[lang];
-  const projects: ProjectItem[] = data.portfolioSection.items;
+  const projects: ProjectItem[] =
+    dynamicProjects?.[lang]?.length
+      ? dynamicProjects[lang]
+      : siteData[lang].portfolioSection.items;
   const isRTL = lang === "ar";
 
   return (

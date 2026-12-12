@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { siteData } from "@/lib/data";
+import { getDynamicContent } from "@/lib/contentStore";
 import { ProjectItem, Language } from "@/types";
 import Link from "next/link";
 import { ArrowLeft, Code2, Layers } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "أعمالنا | aptdev",
   description: "مشاريع aptdev في التصميم والتطوير والتجسيد المعماري والتقنيات الإبداعية.",
@@ -18,8 +21,8 @@ export default async function ProjectsPage({
   const language: Language = requestedLanguage === "en" ? "en" : "ar";
   const isRTL = language === "ar";
 
-  const data = siteData[language];
-  const projects: ProjectItem[] = data.portfolioSection.items;
+  const data = await getDynamicContent();
+  const projects: ProjectItem[] = data.projects[language];
   const categories = [
     { id: "all", label: isRTL ? "كافة المشاريع" : "All Projects" },
     { id: "cgi", label: isRTL ? "تجسيد معماري CGI" : "Architectural CGI" },

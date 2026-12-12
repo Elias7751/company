@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getDynamicContent, saveDynamicContent, ContentStoreData } from "@/lib/contentStore";
@@ -45,11 +45,23 @@ export async function loginAdmin(password: string): Promise<{ success: boolean; 
   }
   if (password === ADMIN_PASSWORD) {
     const cookieStore = await cookies();
+    const requestHeaders = await headers();
+    const forwardedProto = (requestHeaders.get("x-forwarded-proto") || "")
+      .split(",")[0]
+      .trim()
+      .toLowerCase();
+    const isHttps =
+      forwardedProto === "https" ||
+      requestHeaders.get("x-forwarded-ssl") === "on" ||
+      requestHeaders.get("x-forwarded-scheme") === "https";
+
     const expiresAt = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE;
     const payload = `${expiresAt}.${randomBytes(16).toString("base64url")}`;
     cookieStore.set(ADMIN_COOKIE_NAME, `${payload}.${signSession(payload)}`, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // Only require HTTPS when the request actually arrived over HTTPS.
+      // Otherwise the browser silently drops the cookie on plain HTTP deployments.
+      secure: isHttps,
       sameSite: "lax",
       maxAge: SESSION_MAX_AGE,
       path: "/",

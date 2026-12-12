@@ -12,7 +12,7 @@ export function getPool(): mysql.Pool | null {
   const user = process.env.DB_USER;
   const password = process.env.DB_PASSWORD;
   const database = process.env.DB_NAME;
-  if (!host || !user || !password || !database) return null;
+  if (!host || !user || !database) return null;
   if (!pool) {
     pool = mysql.createPool({
       host,

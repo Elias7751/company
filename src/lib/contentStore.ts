@@ -46,9 +46,11 @@ function normalizeContact(
     ...(data?.contact || {}),
   };
 
-  // Do not publish example numbers that may have been saved by older builds.
-  if (contact.phone.replace(/\D/g, "") === "966500000000") contact.phone = "";
-  if (contact.whatsappNumber.replace(/\D/g, "") === "966500000000") {
+  // Older builds could have saved example numbers; never publish them.
+  if (String(contact.phone || "").replace(/\D/g, "") === "966500000000") {
+    contact.phone = "";
+  }
+  if (String(contact.whatsappNumber || "").replace(/\D/g, "") === "966500000000") {
     contact.whatsappNumber = "";
   }
   return contact;

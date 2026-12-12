@@ -12,12 +12,14 @@ import { XlinkyFaq } from "@/components/sections/XlinkyFaq";
 import { XlinkyFooter } from "@/components/layout/XlinkyFooter";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { AiAssistant } from "@/components/layout/AiAssistant";
-import type { ContactSettings } from "@/types";
+import type { ContactSettings, ProjectItem, ServiceItem } from "@/types";
 
 export const HomeClient: React.FC<{
   contact: ContactSettings;
+  projects?: { ar: ProjectItem[]; en: ProjectItem[] };
+  services?: { ar: ServiceItem[]; en: ServiceItem[] };
   aiEnabled: boolean;
-}> = ({ contact, aiEnabled }) => {
+}> = ({ contact, projects, services, aiEnabled }) => {
   useEffect(() => {
     document.documentElement.lang = "ar";
     document.documentElement.dir = "rtl";
@@ -43,10 +45,10 @@ export const HomeClient: React.FC<{
         <XlinkyAbout />
 
         {/* 5. Services Section (خدمات XLinkY التقنية المتكاملة) */}
-        <XlinkyServices />
+        <XlinkyServices services={services} />
 
         {/* 6. Projects Section (أعمالنا المختارة) */}
-        <XlinkyProjects />
+        <XlinkyProjects projects={projects} />
 
         {/* 7. Contact Section (نموذج التواصل) */}
         <XlinkyContact contact={contact} />
