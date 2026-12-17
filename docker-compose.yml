@@ -1,0 +1,27 @@
+services:
+  aptdev-web:
+    build:
+      context: ./apps/agency-site
+      dockerfile: Dockerfile
+    container_name: aptdev-website
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in your deployment environment}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?Set ADMIN_SESSION_SECRET in your deployment environment}
+      # MySQL — رسائل نموذج التواصل (اضبط القيم من متغيرات بيئة Stack في Portainer)
+      DB_HOST: ${DB_HOST:-host.docker.internal}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_NAME: ${DB_NAME:-aptdev}
+      # المساعد الذكي (Google AI Studio / Gemini)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+    volumes:
+      - ./apps/agency-site/data:/app/data
+    extra_hosts:
+      # يسمح للحاوية بالوصول إلى MySQL المستضاف على نفس السيرفر (خارج شبكة الـ Stack)
+      - "host.docker.internal:host-gateway"
