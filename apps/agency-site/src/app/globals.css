@@ -47,6 +47,35 @@
   ::-webkit-scrollbar-thumb:hover {
     background: #0069b0;
   }
+
+  /* Accessibility: visible keyboard focus & pointer cursor */
+  a,
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-blue);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .xlinky-card:hover {
+    transform: none;
+  }
 }
 
 /* Background Grid Pattern */
