@@ -43,3 +43,7 @@ logs/
 # Local temporary credentials
 .aptdev-mailu-tempkey
 .aptdev-*.tempkey
+
+# Python
+__pycache__/
+*.pyc

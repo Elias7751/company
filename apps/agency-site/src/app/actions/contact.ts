@@ -1,11 +1,38 @@
 "use server";
 
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { ensureSchema, ContactRow } from "@/lib/db";
 import { verifyAdminSession } from "@/app/actions/content";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_TEXT = 5000;
+const CONTACT_RATE_WINDOW_MS = 15 * 60 * 1000;
+const CONTACT_RATE_LIMIT = 5;
+const contactRateBuckets = new Map<string, number[]>();
+
+async function isContactRateLimited(): Promise<boolean> {
+  const hdrs = await headers();
+  const forwarded = hdrs.get("x-forwarded-for");
+  const ip = forwarded ? forwarded.split(",")[0].trim() : hdrs.get("x-real-ip") || "unknown";
+  const now = Date.now();
+  const hits = (contactRateBuckets.get(ip) || []).filter((t) => now - t < CONTACT_RATE_WINDOW_MS);
+
+  if (hits.length >= CONTACT_RATE_LIMIT) {
+    contactRateBuckets.set(ip, hits);
+    return true;
+  }
+
+  hits.push(now);
+  contactRateBuckets.set(ip, hits);
+
+  if (contactRateBuckets.size > 5000) {
+    for (const [key, value] of contactRateBuckets) {
+      if (!value.some((t) => now - t < CONTACT_RATE_WINDOW_MS)) contactRateBuckets.delete(key);
+    }
+  }
+  return false;
+}
 
 interface ContactPayload {
   name: string;
@@ -20,6 +47,13 @@ interface ContactPayload {
 export async function submitContact(
   payload: ContactPayload
 ): Promise<{ success: boolean; error?: string }> {
+  if (await isContactRateLimited()) {
+    return {
+      success: false,
+      error: "تم إرسال عدة رسائل مؤخراً. يرجى الانتظار قليلاً قبل المحاولة مجدداً.",
+    };
+  }
+
   const name = (payload?.name || "").trim();
   const email = (payload?.email || "").trim().toLowerCase();
   const discipline = (payload?.discipline || "").trim().slice(0, 100) || null;
