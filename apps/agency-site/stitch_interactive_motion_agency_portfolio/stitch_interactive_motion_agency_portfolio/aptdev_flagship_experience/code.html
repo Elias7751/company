@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#0d1321;}body{overscroll-behavior:none;-webkit-font-smoothing:antialiased;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-container": "#19202d", "tertiary": "#bdc6e1", "secondary": "#69daff", "inverse-surface": "#dce2f5", "on-primary-fixed": "#001a41", "secondary-fixed-dim": "#4bd6ff", "inverse-primary": "#005bc0", "on-surface-variant": "#c1c6d7", "on-tertiary-fixed": "#121b2f", "on-tertiary": "#273045", "primary-container": "#4b8eff", "error-container": "#93000a", "surface-container-high": "#232a38", "on-tertiary-fixed-variant": "#3d475d", "on-background": "#dce2f5", "surface-container-low": "#151c29", "on-surface": "#dce2f5", "surface-bright": "#333948", "on-primary": "#002e69", "on-error": "#690005", "on-error-container": "#ffdad6", "surface-variant": "#2e3543", "tertiary-container": "#8790aa", "on-secondary-container": "#004a5c", "on-tertiary-container": "#20293e", "surface-tint": "#adc6ff", "tertiary-fixed-dim": "#bdc6e1", "primary-fixed-dim": "#adc6ff", "surface-container-highest": "#2e3543", "tertiary-fixed": "#d9e2fe", "primary": "#adc6ff", "surface": "#0d1321", "error": "#ffb4ab", "on-secondary-fixed": "#001f28", "outline": "#8b90a0", "outline-variant": "#414754", "on-secondary-fixed-variant": "#004e60", "inverse-on-surface": "#2a303f", "on-secondary": "#003543", "background": "#0d1321", "on-primary-fixed-variant": "#004493", "secondary-fixed": "#b6eaff", "secondary-container": "#00c0ea", "surface-dim": "#0d1321", "primary-fixed": "#d8e2ff", "on-primary-container": "#00285c", "surface-container-lowest": "#070e1b" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-2xl": "4rem", "gutter-sm": "1rem", "space-3xl": "6rem", "space-sm": "0.5rem", "space-md": "1rem", "space-lg": "1.5rem", "gutter": "1.5rem", "margin": "2rem", "space-xl": "2.5rem", "gutter-lg": "2rem", "space-xs": "0.25rem", "margin-sm": "1.25rem", "margin-lg": "5rem" }, "fontFamily": { "body-lg": ["Space Grotesk"], "label-tech-sm": ["JetBrains Mono"], "headline-xl-mobile": ["Sora"], "label-tech-lg": ["JetBrains Mono"], "display-hero-mobile": ["Sora"], "caption": ["Space Grotesk"], "headline-xl": ["Sora"], "display-hero": ["Sora"], "headline-lg": ["Sora"], "body-xl": ["Space Grotesk"], "headline-md": ["Sora"], "headline-sm": ["Sora"], "body-md": ["Space Grotesk"] }, "fontSize": { "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "label-tech-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.12em", "fontWeight": "500" }], "headline-xl-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-tech-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.08em", "fontWeight": "500" }], "display-hero-mobile": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "display-hero": ["72px", { "lineHeight": "80px", "letterSpacing": "-0.04em", "fontWeight": "800" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-xl": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_16px_rgba(0,0,0,0.35)]"><div class="h-16 px-gutter-sm flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><div class="relative flex items-center justify-center p-0.5 rounded-full bg-secondary/20 shadow-[0_0_12px_rgba(105,218,255,0.3)]"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrDbANy8itjzWDlRvdzx8jlL_I9Wcl3RQLZZm7IW7icON9r9r5qV18eJASSGq-2RrA71jKcU3DIJH2hbLZ5wNmfW3Jm-U6u77jphpW2-SAuSWgbndtnKoYNoy9RgFk5gy4iqJao-FS1LE8EgSlfK6fXWyIrc7AZhCOiRdSd1P7zJbZkRoca-Q6dwDVduAYpmC9grZrmEBWTpAF3iVxLVl4jetIuf9itaiI70s7-rMQOXSKXYSkPXfbpdM3w"/></div><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">APTDEV</span><span class="font-label-tech-sm text-label-tech-sm px-1.5 py-0.5 rounded bg-primary/10 text-secondary border border-secondary/20">STUDIO</span></div></div><div class="flex items-center gap-space-xs"><button class="min-h-[44px] min-w-[44px] flex items-center justify-center font-label-tech-sm text-label-tech-sm text-on-surface-variant hover:text-secondary uppercase transition-colors"><span>EN</span><span class="mx-0.5 text-outline">/</span><span>AR</span></button><a class="min-h-[44px] px-3.5 flex items-center justify-center rounded-full bg-surface-container-high/80 text-secondary border border-secondary/40 shadow-[0_0_14px_rgba(105,218,255,0.25)] hover:border-secondary transition-all font-label-tech-sm text-label-tech-sm uppercase font-semibold whitespace-nowrap" data-path="contact" href="#">Let's Talk</a></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full relative overflow-x-hidden selection:bg-secondary/30 selection:text-secondary">
+<!-- Interactive Living Background -->
+<!-- STITCH_SHADER_START:ANIMATION_3 class="fixed inset-0 w-full h-full pointer-events-none opacity-60 z-0" -->
+<div class="fixed inset-0 w-full h-full pointer-events-none opacity-60 z-0" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_3" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_3');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+varying vec2 v_texCoord;
+
+// Simplex-inspired 2D noise
+vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+
+float snoise(vec2 v){
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+           -0.577350269189626, 0.024390243902439);
+  vec2 i  = floor(v + dot(v, C.yy) );
+  vec2 x0 = v -   i + dot(i, C.xx);
+  vec2 i1;
+  i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = mod(i, 289.0);
+  vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
+  + i.x + vec3(0.0, i1.x, 1.0 ));
+  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy),
+    dot(x12.zw,x12.zw)), 0.0);
+  m = m*m ;
+  m = m*m ;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 ox = floor(x + 0.5);
+  vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+  vec3 g;
+  g.x  = a0.x  * x0.x  + h.x  * x0.y;
+  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+  return 130.0 * dot(m, g);
+}
+
+void main() {
+    vec2 st = gl_FragCoord.xy / u_resolution.xy;
+    vec2 mouse = u_mouse / u_resolution;
+    
+    // Mouse influence
+    vec2 mDelta = st - mouse;
+    float mDist = length(mDelta);
+    float mouseGlow = smoothstep(0.45, 0.0, mDist) * 0.35;
+    
+    float t = u_time * 0.18;
+    
+    // Flowing digital energy waves & electric lines
+    float n1 = snoise(vec2(st.x * 2.2 + t * 0.3, st.y * 1.8 - t * 0.2));
+    float n2 = snoise(vec2(st.x * 4.0 - t * 0.4 + n1 * 0.5, st.y * 3.5 + t * 0.3));
+    float n3 = snoise(vec2(st.x * 1.0 + t * 0.1, st.y * 1.5 + n2 * 0.3));
+    
+    // Deep Midnight Navy background (#050B18 -> vec3(0.0196, 0.0431, 0.0941))
+    vec3 colDeep = vec3(0.0196, 0.0431, 0.0941);
+    // Dark Navy (#0A1428 -> vec3(0.0392, 0.0784, 0.1568))
+    vec3 colDark = vec3(0.0392, 0.0784, 0.1568);
+    // Electric Blue (#087BFF -> vec3(0.0314, 0.4823, 1.0))
+    vec3 colElectric = vec3(0.0314, 0.4823, 1.0);
+    // Cyan Accent (#19C7F2 -> vec3(0.0980, 0.7804, 0.9490))
+    vec3 colCyan = vec3(0.0980, 0.7804, 0.9490);
+    
+    // Base gradient
+    vec3 color = mix(colDeep, colDark, st.y + n3 * 0.25);
+    
+    // Energy ribbons / light trails
+    float ribbon1 = smoothstep(0.08, 0.0, abs(sin((st.x + st.y * 0.7) * 4.0 + n2 * 1.2 + t) - 0.4));
+    float ribbon2 = smoothstep(0.05, 0.0, abs(cos((st.x * 1.3 - st.y * 0.9) * 3.5 - n1 * 1.0 + t * 0.8) - 0.2));
+    
+    // Grid coordinate lines (subtle creative tech studio feel)
+    vec2 gridUV = fract(st * vec2(24.0, 48.0));
+    float grid = (step(0.975, gridUV.x) + step(0.975, gridUV.y)) * 0.025;
+    
+    // Accent mixing
+    color += colElectric * ribbon1 * 0.55;
+    color += colCyan * ribbon2 * 0.45;
+    color += colElectric * mouseGlow;
+    color += colCyan * (mouseGlow * 0.6);
+    color += vec3(grid * 0.6);
+    
+    // Vignette for cinematic focus
+    float vignette = smoothstep(1.2, 0.35, length(st - vec2(0.5, 0.5)));
+    color *= vignette;
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_3 -->
+<!-- Ambient Light Orbs -->
+<div class="fixed top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-secondary/10 rounded-full blur-[140px] pointer-events-none z-0"></div>
+<div class="fixed top-[60vh] -left-32 w-80 h-80 bg-primary/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+<!-- Content Container -->
+<div class="relative z-10 flex flex-col w-full px-gutter-sm space-y-space-2xl pb-space-3xl">
+<!-- 01. HERO SECTION -->
+<section class="flex flex-col items-center pt-space-lg text-center">
+<!-- Studio Monogram / 3D Shield Artifact -->
+<div class="relative w-44 h-44 mb-space-lg flex items-center justify-center group">
+<div class="absolute inset-0 rounded-full bg-secondary/15 blur-2xl animate-pulse"></div>
+<div class="relative w-36 h-36 rounded-full bg-surface-container-high/90 backdrop-blur-xl flex items-center justify-center shadow-[0_0_35px_rgba(105,218,255,0.35)]">
+<div class="w-32 h-32 rounded-full bg-surface-container-lowest flex items-center justify-center relative overflow-hidden">
+<img alt="APTDEV Studio Core Symbol" class="w-28 h-28 object-contain drop-shadow-[0_0_14px_rgba(105,218,255,0.6)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9VC7uhKJ746i3uwa4WT-d_h3265XP0Oo0KQ-V6ZOZh2N0-_KcJ8DV10INIMv7kuntImWEnCsLLMdzKnYaOmGga1iUgFuE_8tr6bFL5zaOYDNey08dNNrCRkERoM_CrcsIPg9YKwX83LNBq6LZ6smv6UGFe-zYImgE8h4lnMIAjqt7CS8IKFZAv2sVwMoj_4kzVuaQFEd7qA1J3Wy-iVEPUpdAlHNreIpqIi_vFK7k2YDAOA7Sw36D"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent opacity-40"></div>
+</div>
+</div>
+<!-- Orbiting Telemetry Badges -->
+<div class="absolute -bottom-2 px-2.5 py-0.5 rounded-full bg-surface-container-highest/90 backdrop-blur-md text-secondary font-label-tech-sm text-label-tech-sm tracking-widest shadow-[0_0_10px_rgba(105,218,255,0.25)]">
+          [ 24.7136°N // SYS: ACTIVE ]
+        </div>
+</div>
+<!-- Tagline Pill -->
+<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-secondary/10 text-secondary font-label-tech-sm text-label-tech-sm tracking-[0.2em] mb-space-md">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary shadow-[0_0_6px_#69daff] animate-ping"></span>
+        CODE • SOLVE • GROW
+      </div>
+<!-- Main Headline -->
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface font-extrabold tracking-tight leading-tight max-w-sm mb-space-md">
+        WE BUILD DIGITAL EXPERIENCES THAT <span class="text-transparent bg-clip-text bg-gradient-to-r from-secondary via-primary to-secondary-fixed">MOVE YOU.</span>
+</h1>
+<!-- Supporting Editorial Copy -->
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xs mb-space-xl">
+        From powerful applications and modern websites to cinematic motion graphics and immersive architectural CGI, we engineer the extraordinary.
+      </p>
+<!-- Action Button Group -->
+<div class="flex flex-col w-full max-w-xs gap-space-sm">
+<a class="group relative flex items-center justify-center gap-2 w-full h-12 rounded-xl bg-gradient-to-r from-secondary-container via-primary-container to-secondary text-on-primary-container font-headline-sm text-label-tech-lg font-bold shadow-[0_0_24px_rgba(105,218,255,0.45)] active:scale-95 transition-all" href="#work">
+<span>Explore Our Work</span>
+<span class="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+</a>
+<a class="flex items-center justify-center gap-2 w-full h-12 rounded-xl bg-surface-container-high/70 backdrop-blur-md text-on-surface font-label-tech-lg font-semibold hover:bg-surface-container-highest transition-colors active:scale-95" href="#inquiry">
+<span class="material-symbols-outlined text-[18px] text-secondary">bolt</span>
+<span>Start a Project</span>
+</a>
+</div>
+</section>
+<!-- 02. METRICS & TELEMETRY TICKER -->
+<section class="w-full">
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="p-space-md rounded-2xl bg-surface-container-low/75 backdrop-blur-md flex flex-col justify-between shadow-lg">
+<div class="flex items-center justify-between text-secondary">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+<span class="font-label-tech-sm text-label-tech-sm text-on-surface-variant/80">PRECISION</span>
+</div>
+<div class="mt-space-md">
+<div class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">99.8%</div>
+<div class="font-caption text-caption text-on-surface-variant">Code Accuracy &amp; Uptime</div>
+</div>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low/75 backdrop-blur-md flex flex-col justify-between shadow-lg">
+<div class="flex items-center justify-between text-secondary">
+<span class="material-symbols-outlined text-[20px]">3d_rotation</span>
+<span class="font-label-tech-sm text-label-tech-sm text-on-surface-variant/80">PRODUCTIONS</span>
+</div>
+<div class="mt-space-md">
+<div class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">40+</div>
+<div class="font-caption text-caption text-on-surface-variant">Interactive 3D Releases</div>
+</div>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low/75 backdrop-blur-md flex flex-col justify-between shadow-lg">
+<div class="flex items-center justify-between text-secondary">
+<span class="material-symbols-outlined text-[20px]">domain</span>
+<span class="font-label-tech-sm text-label-tech-sm text-on-surface-variant/80">SPATIAL</span>
+</div>
+<div class="mt-space-md">
+<div class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">15+</div>
+<div class="font-caption text-caption text-on-surface-variant">Architectural CGI Films</div>
+</div>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low/75 backdrop-blur-md flex flex-col justify-between shadow-lg">
+<div class="flex items-center justify-between text-secondary">
+<span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+<span class="font-label-tech-sm text-label-tech-sm text-on-surface-variant/80">BESPOKE</span>
+</div>
+<div class="mt-space-md">
+<div class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">0%</div>
+<div class="font-caption text-caption text-on-surface-variant">Template Compromise</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 03. WHAT WE CREATE (SERVICES) -->
+<section class="flex flex-col space-y-space-md">
+<div>
+<div class="inline-flex items-center gap-1.5 font-label-tech-sm text-label-tech-sm text-secondary uppercase tracking-widest mb-1">
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+          CAPABILITIES ARCHIVE
+        </div>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">WHAT WE CREATE</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Technology meets creativity. We architect, animate, and deploy experiences that define categories.</p>
+</div>
+<!-- Service 01 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low/80 backdrop-blur-xl relative overflow-hidden group shadow-xl">
+<div class="absolute -right-8 -bottom-8 w-28 h-28 bg-secondary/10 rounded-full blur-2xl group-hover:bg-secondary/20 transition-all"></div>
+<div class="flex items-start justify-between">
+<span class="font-label-tech-lg text-label-tech-lg text-secondary font-bold">01 // CODE</span>
+<div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-md">Software &amp; Applications</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+          Bespoke enterprise cloud engines, reactive mobile native ecosystems, and microservices crafted with uncompromising algorithmic rigor.
+        </p>
+<div class="mt-space-md flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">REACT NATIVE</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">RUST</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">KUBERNETES</span>
+</div>
+</div>
+<!-- Service 02 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low/80 backdrop-blur-xl relative overflow-hidden group shadow-xl">
+<div class="absolute -right-8 -bottom-8 w-28 h-28 bg-primary/15 rounded-full blur-2xl group-hover:bg-primary/25 transition-all"></div>
+<div class="flex items-start justify-between">
+<span class="font-label-tech-lg text-label-tech-lg text-secondary font-bold">02 // WEB EXPERIENCE</span>
+<div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">web</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-md">Web Design &amp; WebGL</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+          High-performance sensory web surfaces, fluid kinetic choreography, and shader-driven 3D interfaces that transform visitors into evangelists.
+        </p>
+<div class="mt-space-md flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">THREE.JS</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">NEXT.JS</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">GLSL SHADERS</span>
+</div>
+</div>
+<!-- Service 03 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low/80 backdrop-blur-xl relative overflow-hidden group shadow-xl">
+<div class="absolute -right-8 -bottom-8 w-28 h-28 bg-secondary/15 rounded-full blur-2xl group-hover:bg-secondary/25 transition-all"></div>
+<div class="flex items-start justify-between">
+<span class="font-label-tech-lg text-label-tech-lg text-secondary font-bold">03 // MOTION</span>
+<div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">movie_filter</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-md">Motion Graphics &amp; 3D</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+          Dynamic brand worlds, tactile procedural physics, and cinema-grade title sequences built to captivate modern hyper-stimulated audiences.
+        </p>
+<div class="mt-space-md flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">CINEMA 4D</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">HOUDINI</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">AFTER EFFECTS</span>
+</div>
+</div>
+<!-- Service 04 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low/80 backdrop-blur-xl relative overflow-hidden group shadow-xl">
+<div class="absolute -right-8 -bottom-8 w-28 h-28 bg-primary/10 rounded-full blur-2xl group-hover:bg-primary/20 transition-all"></div>
+<div class="flex items-start justify-between">
+<span class="font-label-tech-lg text-label-tech-lg text-secondary font-bold">04 // SPATIAL ARCHITECTURE</span>
+<div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">apartment</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-md">Real Estate Visualization</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+          Photorealistic architectural rendering, interactive virtual twin walkthroughs, and cinematic master-planned community showcases.
+        </p>
+<div class="mt-space-md flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">UNREAL ENGINE 5</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">LUMION</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">RAY TRACING</span>
+</div>
+</div>
+<!-- Service 05 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low/80 backdrop-blur-xl relative overflow-hidden group shadow-xl">
+<div class="absolute -right-8 -bottom-8 w-28 h-28 bg-secondary/10 rounded-full blur-2xl group-hover:bg-secondary/20 transition-all"></div>
+<div class="flex items-start justify-between">
+<span class="font-label-tech-lg text-label-tech-lg text-secondary font-bold">05 // RE-ENGINEERING</span>
+<div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-space-md">Video Post &amp; Customization</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+          Surgical legacy codebase revitalization, advanced visual effects color grading, and white-glove custom app adaptations for global rollouts.
+        </p>
+<div class="mt-space-md flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">DAVINCI RESOLVE</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">LEGACY REFACTOR</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-tech-sm text-label-tech-sm">FULL STACK</span>
+</div>
+</div>
+</section>
+<!-- 04. SELECTED WORKS (PORTFOLIO SHOWCASE) -->
+<section class="flex flex-col space-y-space-md" id="work">
+<div class="flex items-end justify-between">
+<div>
+<div class="inline-flex items-center gap-1.5 font-label-tech-sm text-label-tech-sm text-secondary uppercase tracking-widest mb-1">
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+            PORTFOLIO RELEASES
+          </div>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">SELECTED WORKS</h2>
+</div>
+<span class="font-label-tech-sm text-label-tech-sm text-on-surface-variant/70">[03 / RECENT]</span>
+</div>
+<!-- Project Alpha -->
+<div class="flex flex-col rounded-2xl bg-surface-container-low/90 backdrop-blur-xl overflow-hidden shadow-2xl">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700" data-alt="Cinematic architectural rendering of a futuristic glass skyscraper at twilight in a neon cyberpunk metropolis with volumetric cyan light rays reflecting on wet stone streets and luxury aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWtDpn6BDDaLUVKV224GvKhISKwhPLXyVUESyhiKpNxI-gbDB3vxpp0kMOJ4hRnH1F2dIzrCx0kThiOaSWhEpj4XmBAYhJmYuQ8C71blX0SW-jtCBZU8q9TddKf_1WDk8Td6QKt-AtanK2QR2vLp1E6POfWwvqWxKum2RmYOhCPhKnNVOKehvKHdOhxCT7hrBtT0JHycVsKzQCR1Lxi01Rk7uG7VzgVcUpUJO_j3s"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/20 to-transparent"></div>
+<div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-secondary font-label-tech-sm text-label-tech-sm uppercase">
+            ARCHITECTURAL CGI
+          </div>
+<div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/80 text-on-surface font-label-tech-sm text-label-tech-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">videocam</span> 4K FILM
+          </div>
+</div>
+<div class="p-space-lg flex flex-col">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">NEO-METROPOLIS 3D</h3>
+<span class="font-label-tech-sm text-label-tech-sm text-secondary">2024</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+            Comprehensive digital twin and cinematic spatial preview campaign for a 450-meter mixed-use luxury tower.
+          </p>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-surface-variant font-label-tech-sm text-label-tech-sm">
+<span>UNREAL ENGINE 5 // LUMION</span>
+<a class="text-secondary flex items-center gap-1 font-semibold hover:underline" href="#">
+<span>View Case</span>
+<span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Project Beta -->
+<div class="flex flex-col rounded-2xl bg-surface-container-low/90 backdrop-blur-xl overflow-hidden shadow-2xl">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700" data-alt="Modern dark UI dashboard interface for high frequency trading fintech app with cyan neon sparklines, sleek glass cards, telemetry readouts, dark luxury gradient background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_u-Q3aLpHST26qB6hJOo6yDDuMypUFk_wKZj1Dvg8GHBiRE3qFldmZVpWbYpSzNoNMere80v6Le8Tr7tGwoR4_2Xj28tU_Vn-qEvTTPnOEf8GlKqX4dDp6uS_JzAf0oAjM_6QH-NO9UXnITslwD0N4lfyeqS0rXI4WAkEEpyHIuznJLNbSdSahfdKfKhwanUEIiGVfyRQSWm-sbXGA6XFXDM-aexR6Kn4eJoSUwQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/20 to-transparent"></div>
+<div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-secondary font-label-tech-sm text-label-tech-sm uppercase">
+            APPLICATION SUITE
+          </div>
+<div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/80 text-on-surface font-label-tech-sm text-label-tech-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">code</span> CLOUD OS
+          </div>
+</div>
+<div class="p-space-lg flex flex-col">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">AETHER FINTECH OS</h3>
+<span class="font-label-tech-sm text-label-tech-sm text-secondary">2024</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+            Sub-millisecond latency order routing platform with interactive WebGL volumetric order book visualizations.
+          </p>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-surface-variant font-label-tech-sm text-label-tech-sm">
+<span>REACT // RUST // WEBSOCKETS</span>
+<a class="text-secondary flex items-center gap-1 font-semibold hover:underline" href="#">
+<span>View Case</span>
+<span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Project Gamma -->
+<div class="flex flex-col rounded-2xl bg-surface-container-low/90 backdrop-blur-xl overflow-hidden shadow-2xl">
+<div class="relative w-full h-52 overflow-hidden">
+<img class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700" data-alt="Abstract 3D fluid chrome spheres and iridescent dark blue waves in perpetual kinetic motion with volumetric lighting, studio aesthetic, high art digital render." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJZ3fGW4E5ZSWZM9w3eETBAh82rCYXx6jvzxgW4_IPwYpUIx3EsBA0wFTmsqvXZQ-Jn-O5oMD0EEJCISEREseb6L_uSynhcnvhUeop0YoN6LnhV1kuX_jg0XrB1pbWwR0vb2T6tW-3Vwa5h_JBZO8nDrBNJfc-himj7ba70vhCO-3LUtAzFxfPlVAaXqcL5uaPIfALDj0ObS-ffDiz4IZ10D1lOEAkSz_D7mkA7gc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/20 to-transparent"></div>
+<div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-secondary font-label-tech-sm text-label-tech-sm uppercase">
+            MOTION DESIGN
+          </div>
+<div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/80 text-on-surface font-label-tech-sm text-label-tech-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">play_circle</span> BRAND FILM
+          </div>
+</div>
+<div class="p-space-lg flex flex-col">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">KINETIC BRAND ODYSSEY</h3>
+<span class="font-label-tech-sm text-label-tech-sm text-secondary">2023</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+            Kinetic identity system and 60-second experiential brand film generated using procedural physics simulation.
+          </p>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-surface-variant font-label-tech-sm text-label-tech-sm">
+<span>HOUDINI // REDSHIFT // ABLETON</span>
+<a class="text-secondary flex items-center gap-1 font-semibold hover:underline" href="#">
+<span>View Case</span>
+<span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- 05. MANIFESTO & PHILOSOPHY -->
+<section class="p-space-lg rounded-2xl bg-surface-container-high/60 backdrop-blur-2xl relative overflow-hidden shadow-2xl">
+<div class="inline-flex items-center gap-1.5 font-label-tech-sm text-label-tech-sm text-secondary uppercase tracking-widest mb-space-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+        STUDIO MANIFESTO
+      </div>
+<h2 class="font-headline-lg text-headline-lg font-extrabold text-on-surface tracking-tight leading-snug">
+        WE THINK.<br/>
+        WE DESIGN.<br/>
+<span class="text-secondary">WE ENGINEER.</span>
+</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-md leading-relaxed">
+        APTDEV was founded on the rejection of mediocre digital experiences. We refuse the separation of engineering logic and artistic imagination. Every pixel, line of code, and frame of animation is crafted to create tangible emotional gravity.
+      </p>
+<div class="mt-space-lg flex flex-col gap-space-sm">
+<div class="p-space-md rounded-xl bg-surface-container-lowest/80 flex items-center gap-space-md">
+<div class="font-label-tech-lg text-label-tech-lg text-secondary font-bold">01</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-label-tech-lg font-bold text-on-surface">Engineered Rigor</span>
+<span class="font-caption text-caption text-on-surface-variant">Zero bloat, pure algorithmic speed, scalable roots.</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest/80 flex items-center gap-space-md">
+<div class="font-label-tech-lg text-label-tech-lg text-secondary font-bold">02</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-label-tech-lg font-bold text-on-surface">Kinetic Emotion</span>
+<span class="font-caption text-caption text-on-surface-variant">Movement that feels tactile, physical, and alive.</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest/80 flex items-center gap-space-md">
+<div class="font-label-tech-lg text-label-tech-lg text-secondary font-bold">03</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-label-tech-lg font-bold text-on-surface">Relentless Polish</span>
+<span class="font-caption text-caption text-on-surface-variant">Micro-details that separate tools from masterpieces.</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 06. OUR PROCESS (TIMELINE) -->
+<section class="flex flex-col space-y-space-md">
+<div>
+<div class="inline-flex items-center gap-1.5 font-label-tech-sm text-label-tech-sm text-secondary uppercase tracking-widest mb-1">
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+          HOW WE DELIVER
+        </div>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">FROM IDEA TO IMPACT</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">A transparent four-phase sprint cadence optimized for velocity and excellence.</p>
+</div>
+<div class="flex flex-col space-y-space-sm relative">
+<!-- Progress track indicator -->
+<div class="p-space-md rounded-2xl bg-surface-container-low/80 backdrop-blur-md flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-secondary/20 text-secondary flex items-center justify-center font-label-tech-sm text-label-tech-sm font-bold flex-shrink-0">
+            01
+          </div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="font-headline-sm text-label-tech-lg font-bold text-on-surface">DISCOVER &amp; ARCHITECT</h4>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-tech-sm bg-secondary/10 text-secondary">PHASE 1</span>
+</div>
+<p class="font-body-md text-caption text-on-surface-variant mt-1">
+              Deep discovery sessions, architectural blueprinting, tech stack validation, and project perimeter calibration.
+            </p>
+</div>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low/80 backdrop-blur-md flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-secondary/20 text-secondary flex items-center justify-center font-label-tech-sm text-label-tech-sm font-bold flex-shrink-0">
+            02
+          </div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="font-headline-sm text-label-tech-lg font-bold text-on-surface">DESIGN &amp; VISUALIZE</h4>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-tech-sm bg-secondary/10 text-secondary">PHASE 2</span>
+</div>
+<p class="font-body-md text-caption text-on-surface-variant mt-1">
+              High-fidelity interactive Figma prototypes, 3D style frames, kinetic motion previews, and design system governance.
+            </p>
+</div>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low/80 backdrop-blur-md flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-secondary/20 text-secondary flex items-center justify-center font-label-tech-sm text-label-tech-sm font-bold flex-shrink-0">
+            03
+          </div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="font-headline-sm text-label-tech-lg font-bold text-on-surface">DEVELOP &amp; RENDER</h4>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-tech-sm bg-secondary/10 text-secondary">PHASE 3</span>
+</div>
+<p class="font-body-md text-caption text-on-surface-variant mt-1">
+              Agile development cycles, WebGL/shader builds, native deployment pipelines, and cinematic GPU render farms.
+            </p>
+</div>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low/80 backdrop-blur-md flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-tech-sm text-label-tech-sm font-bold flex-shrink-0 shadow-[0_0_12px_rgba(105,218,255,0.4)]">
+            04
+          </div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="font-headline-sm text-label-tech-lg font-bold text-on-surface">LAUNCH &amp; OPTIMIZE</h4>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-tech-sm bg-secondary-container/20 text-secondary">DELIVERY</span>
+</div>
+<p class="font-body-md text-caption text-on-surface-variant mt-1">
+              End-to-end stress tests, multi-channel rollout, performance telemetry monitoring, and ongoing version upgrades.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 07. CINEMATIC INQUIRY & CONTACT FORM -->
+<section class="flex flex-col p-space-lg rounded-2xl bg-surface-container-low/90 backdrop-blur-2xl shadow-2xl relative overflow-hidden" id="inquiry">
+<div class="absolute -top-16 -right-16 w-48 h-48 bg-secondary/15 rounded-full blur-3xl pointer-events-none"></div>
+<div class="inline-flex items-center gap-1.5 font-label-tech-sm text-label-tech-sm text-secondary uppercase tracking-widest mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+        INITIATE COLLABORATION
+      </div>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">HAVE AN IDEA? LET'S BUILD IT.</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 mb-space-md">
+        Your next big idea deserves an exceptional digital experience. Send us your brief and we will respond within 24 hours.
+      </p>
+<form class="flex flex-col space-y-space-md" id="project-form">
+<!-- Field 1: Name -->
+<div class="flex flex-col space-y-1">
+<label class="font-label-tech-sm text-label-tech-sm text-on-surface-variant tracking-wider uppercase" for="client-name">Your Full Name</label>
+<input class="h-12 px-4 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none focus:ring-2 focus:ring-secondary/50 font-body-md text-body-md transition-all" id="client-name" placeholder="Alex Morgan" required="" type="text"/>
+</div>
+<!-- Field 2: Email -->
+<div class="flex flex-col space-y-1">
+<label class="font-label-tech-sm text-label-tech-sm text-on-surface-variant tracking-wider uppercase" for="client-email">Email Address</label>
+<input class="h-12 px-4 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none focus:ring-2 focus:ring-secondary/50 font-body-md text-body-md transition-all" id="client-email" placeholder="alex@company.com" required="" type="email"/>
+</div>
+<!-- Field 3: Project Discipline Selector -->
+<div class="flex flex-col space-y-2">
+<label class="font-label-tech-sm text-label-tech-sm text-on-surface-variant tracking-wider uppercase">Project Category</label>
+<div class="flex flex-wrap gap-2" id="category-chips">
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-tech-sm text-label-tech-sm transition-all active:scale-95" data-selected="false" type="button">Software / App</button>
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-tech-sm text-label-tech-sm transition-all active:scale-95" data-selected="false" type="button">Web Experience</button>
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-tech-sm text-label-tech-sm transition-all active:scale-95" data-selected="false" type="button">Motion / 3D</button>
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-tech-sm text-label-tech-sm transition-all active:scale-95" data-selected="false" type="button">Real Estate CGI</button>
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-tech-sm text-label-tech-sm transition-all active:scale-95" data-selected="false" type="button">Video Post</button>
+</div>
+</div>
+<!-- Field 4: Scope / Message -->
+<div class="flex flex-col space-y-1">
+<label class="font-label-tech-sm text-label-tech-sm text-on-surface-variant tracking-wider uppercase" for="client-brief">Project Vision &amp; Goals</label>
+<textarea class="p-4 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none focus:ring-2 focus:ring-secondary/50 font-body-md text-body-md resize-none transition-all" id="client-brief" placeholder="Briefly describe the ambition, timeline, and key milestones..." required="" rows="4"></textarea>
+</div>
+<!-- Submit Button -->
+<button class="group relative flex items-center justify-center gap-2 w-full h-14 rounded-xl bg-gradient-to-r from-secondary-container via-primary-container to-secondary text-on-primary-container font-headline-sm text-label-tech-lg font-bold shadow-[0_0_28px_rgba(105,218,255,0.45)] hover:shadow-[0_0_36px_rgba(105,218,255,0.6)] active:scale-95 transition-all" id="submit-btn" type="submit">
+<span>Submit Project Request</span>
+<span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">send</span>
+</button>
+<div class="hidden p-3 rounded-lg bg-secondary/10 text-secondary font-label-tech-sm text-label-tech-sm text-center" id="form-feedback">
+          Inquiry transmission successful. Our director will contact you within 24 hours.
+        </div>
+</form>
+</section>
+<!-- 08. STUDIO FOOTER -->
+<footer class="flex flex-col items-center text-center space-y-space-md pt-space-md">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">APTDEV STUDIO</span>
+</div>
+<p class="font-label-tech-sm text-label-tech-sm text-secondary tracking-[0.25em] uppercase">
+        CODE • SOLVE • GROW
+      </p>
+<!-- Social Links -->
+<div class="flex items-center justify-center gap-space-md text-on-surface-variant">
+<a class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center hover:text-secondary hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+</a>
+<a class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center hover:text-secondary hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">palette</span>
+</a>
+<a class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center hover:text-secondary hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">videocam</span>
+</a>
+<a class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center hover:text-secondary hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">public</span>
+</a>
+</div>
+<div class="flex items-center justify-between w-full pt-space-md text-on-surface-variant/60 font-label-tech-sm text-label-tech-sm">
+<span>© 2024 APTDEV. ALL RIGHTS RESERVED.</span>
+<span>RIYADH // DUBAI // GLOBAL</span>
+</div>
+</footer>
+</div>
+</div>
+<script>
+  // Interactive Project Category Selector
+  document.querySelectorAll('.category-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const isSelected = chip.getAttribute('data-selected') === 'true';
+      if (isSelected) {
+        chip.setAttribute('data-selected', 'false');
+        chip.classList.remove('bg-secondary', 'text-on-secondary', 'shadow-[0_0_12px_rgba(105,218,255,0.4)]');
+        chip.classList.add('bg-surface-container-high', 'text-on-surface');
+      } else {
+        chip.setAttribute('data-selected', 'true');
+        chip.classList.remove('bg-surface-container-high', 'text-on-surface');
+        chip.classList.add('bg-secondary', 'text-on-secondary', 'shadow-[0_0_12px_rgba(105,218,255,0.4)]');
+      }
+    });
+  });
+
+  // Client brief form submission interaction
+  const projectForm = document.getElementById('project-form');
+  const formFeedback = document.getElementById('form-feedback');
+  if (projectForm) {
+    projectForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Transmitting...</span>';
+      
+      setTimeout(() => {
+        submitBtn.innerHTML = '<span>Request Dispatched</span><span class="material-symbols-outlined text-[20px]">check</span>';
+        submitBtn.classList.remove('from-secondary-container', 'via-primary-container', 'to-secondary');
+        submitBtn.classList.add('bg-secondary', 'text-on-secondary');
+        formFeedback.classList.remove('hidden');
+        projectForm.reset();
+      }, 900);
+    });
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_-8px_32px_rgba(5,11,24,0.7)]" data-active-classes="text-secondary bg-surface-container-high/60 shadow-[inset_0_0_12px_rgba(105,218,255,0.15)]"><div class="flex items-center justify-around h-16 px-gutter-sm"><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] py-1.5 px-3 rounded-xl transition-all group text-secondary bg-surface-container-high/60 shadow-[inset_0_0_12px_rgba(105,218,255,0.15)]" data-path="work" href="#"><span class="material-symbols-outlined text-[20px]">deployed_code</span><span class="font-label-tech-sm text-label-tech-sm tracking-widest uppercase">Work</span><span class="w-1 h-1 rounded-full bg-secondary opacity-0 group-hover:opacity-100 shadow-[0_0_6px_#69daff] transition-opacity"></span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] py-1.5 px-3 rounded-xl text-on-surface-variant hover:text-on-surface transition-all group" data-path="services" href="#"><span class="material-symbols-outlined text-[20px]">layers</span><span class="font-label-tech-sm text-label-tech-sm tracking-widest uppercase">Services</span><span class="w-1 h-1 rounded-full bg-secondary opacity-0 group-hover:opacity-100 shadow-[0_0_6px_#69daff] transition-opacity"></span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] py-1.5 px-3 rounded-xl text-on-surface-variant hover:text-on-surface transition-all group" data-path="process" href="#"><span class="material-symbols-outlined text-[20px]">hub</span><span class="font-label-tech-sm text-label-tech-sm tracking-widest uppercase">Process</span><span class="w-1 h-1 rounded-full bg-secondary opacity-0 group-hover:opacity-100 shadow-[0_0_6px_#69daff] transition-opacity"></span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] py-1.5 px-3 rounded-xl text-on-surface-variant hover:text-on-surface transition-all group" data-path="contact" href="#"><span class="material-symbols-outlined text-[20px]">bolt</span><span class="font-label-tech-sm text-label-tech-sm tracking-widest uppercase">Contact</span><span class="w-1 h-1 rounded-full bg-secondary opacity-0 group-hover:opacity-100 shadow-[0_0_6px_#69daff] transition-opacity"></span></a></div></nav></body></html>

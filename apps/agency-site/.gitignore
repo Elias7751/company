@@ -1,0 +1,40 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# node_modules
+node_modules/
+
+# Next.js build artifacts
+.next/
+
+# Docker
+.dockerignore
+
+# Environment variables
+.env.local
+.env.*.local
+
+# Weather app ID
+# wxAPPID=
+
+# Production builds
+*.orig
+*.bak
+
+# Intermediate builds
+.next/
+.out/
+
+# TypeScript
+*.tsbuildinfo
+
+# ESBuild cache
+.vite/
+
+# Local dev certs
+localhost.*
+
+# Vercel
+.vercel
+
+# Git
+/.git/

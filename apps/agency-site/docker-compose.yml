@@ -1,0 +1,16 @@
+services:
+  aptdev-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aptdev-website
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in your deployment environment}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?Set ADMIN_SESSION_SECRET in your deployment environment}
+    volumes:
+      - ./data:/app/data
+
